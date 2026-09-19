@@ -1,0 +1,100 @@
+Data,Loja,Unidade/Endereço,Seção,Produto,Marca,Tamanho,Preço de (R$),Preço por (R$),Unid. de venda,Qtd base,Unid. base,Preço por unid. base (R$),Desconto %,Confiança da leitura,Observação
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Açougue - bovinos,Contra filé bovino,,kg,49.99,42.99,kg,1,kg,42.99,0.14,Média,Cartaz nítido; loja inferida pelo padrão do cartaz 'Oferta Imperdível'
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Açougue - bovinos,"Acém, peito ou paleta bovina com osso",,kg,33.99,26.89,kg,1,kg,26.89,0.2089,Alta,Outro cartaz da mesma oferta diz 'Paleta ou acém bovino c/ osso'
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Açougue - bovinos,Carne moída dianteiro,,kg,42.99,34.99,kg,1,kg,34.99,0.1861,Alta,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Açougue - bovinos,Bife de patinho - embalagem familiar,,kg,56.99,39.98,kg,1,kg,39.98,0.2985,Alta,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Açougue - bovinos,Bisteca do contra filé (congelada),,kg,46.99,29.99,kg,1,kg,29.99,0.3618,Média,"Um cartaz diz 'bisteca do contra filé', outro 'bisteca do contra reserva cong' - mesmo preço"
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Açougue - aves,Coxa com sobrecoxa resfriada,,kg,12.99,8.99,kg,1,kg,8.99,0.3079,Alta,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Açougue - aves,Asa ou coxinha da asa de frango,,kg,18.99,12.99,kg,1,kg,12.99,0.316,Alta,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Açougue - aves,Coxinha da asa (etiqueta separada),,kg,17.99,12.99,kg,1,kg,12.99,0.2779,Baixa,Etiqueta menor ao lado da anterior; pode ser a mesma oferta com preço-de diferente
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Açougue - aves,Peito de frango com osso,,kg,16.99,13.99,kg,1,kg,13.99,0.1766,Alta,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Açougue - aves,Pé de frango resfriado,,kg,,14.99,kg,1,kg,14.99,,Média,Preço nítido; valor atípico para o corte - confirmar se a etiqueta é deste produto
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Congelados,Filezinho de frango Sadia,Sadia,1 kg,21.99,14.98,un,1,kg,14.98,0.3188,Alta,Limitado a 3 unidades por CPF; oferta 17/09 a 21/09
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Peixaria,Tambaqui sem espinha (atendimento),,kg,,21.99,kg,1,kg,21.99,,Alta,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Peixaria,Tambaqui roelo,,kg,15.99,12.99,kg,1,kg,12.99,0.1876,Alta,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Peixaria,Tambaqui sem espinha (congelado / carnes exóticas),,kg,35.99,,kg,1,kg,,,VERIFICAR,"CONFLITO: o 'por' manuscrito lê-se 31,99 ou 37,99; 37,99 seria maior que o preço-de. Não preenchi o valor"
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Peixaria,Costela de tambaqui,,kg,,29.99,kg,1,kg,29.99,,Alta,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Peixaria,Peixe aruanã,,kg,,22.99,kg,1,kg,22.99,,Alta,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Peixaria,Peixe de rio - nome ilegível (etiqueta amarela),,kg,,34.99,kg,1,kg,34.99,,Baixa,Provável pirarucu pelo posicionamento - não confirmado
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Peixaria,Peixe de rio - nome ilegível,,kg,,28.99,kg,1,kg,28.99,,Baixa,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Peixaria,Peixe de rio - nome ilegível,,kg,,12.99,kg,1,kg,12.99,,Baixa,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Hortifrúti,Cebola a granel,,kg,,7.99,kg,1,kg,7.99,,Alta,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Hortifrúti,Cebola roxa,,kg,,9.99,kg,1,kg,9.99,,Alta,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Hortifrúti,Batata escovada,,kg,,5.99,kg,1,kg,5.99,,Alta,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Hortifrúti,Alho a granel,,kg,,29.99,kg,1,kg,29.99,,Alta,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Hortifrúti,"Brócolis ninja (embalado, peso variável)",,variável,,,emb,,,,,VERIFICAR,"Etiquetas de 6,40 a 11,52 por embalagem; sem o peso não dá para calcular R$/kg"
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Frios,Queijo mussarela fatiado integral Fatiare,Fatiare,150 g,11.89,8.49,un,0.15,kg,56.6,0.286,Alta,Ofertaço do dia; limitado a 3 un por CPF
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Ovos,Ovo grande branco Bulnez,Bulnez,20 un,,14.99,cartela,20,un,0.7495,,Média,Marca 'Bulnez' - grafia não confirmada
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Mercearia,Azeite de oliva Gallo,Gallo,500 ml,,45.99,un,0.5,L,91.98,,Baixa,Tipo do azeite não legível nesta etiqueta
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Mercearia,Azeite português extra virgem Gallo,Gallo,500 ml,41.99,38.99,un,0.5,L,77.98,0.0714,Média,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Mercearia,Óleo de canola Liza - ATACADO (3+ un),Liza,900 ml,,17.59,un,0.9,L,19.5444,,Alta,Preço atacado a partir de 3 unidades
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Mercearia,Óleo de canola Liza - VAREJO (1 un),Liza,900 ml,,17.69,un,0.9,L,19.6556,,Alta,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Mercearia,Aveia em flocos finos Quaker - ATACADO (3+ un),Quaker,165 g,,4.49,un,0.165,kg,27.2121,,Alta,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Mercearia,Aveia em flocos finos Quaker - VAREJO (1 un),Quaker,165 g,,4.99,un,0.165,kg,30.2424,,Alta,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Mercearia,Rosquinha Classic,Classic,300 g,,4.99,un,0.3,kg,16.6333,,Alta,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Mercearia,Café Maratá,Maratá,250 g,16.49,14.29,un,0.25,kg,57.16,0.1334,Baixa,Gramatura não confirmada
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Limpeza,Lava-roupas líquido OMO - 1 unidade,OMO,900 ml,,25.89,un,0.9,L,28.7667,,Alta,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Limpeza,Lava-roupas líquido OMO - levando 2 un,OMO,900 ml,,19.42,un,0.9,L,21.5778,,Alta,Preço por unidade na compra de 2
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Bebidas,Cerveja Budweiser long neck,Budweiser,330 ml,6.39,5.59,un,0.33,L,16.9394,0.1252,Alta,
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Bebidas,Energético Baly,Baly,2 L,14.99,12.79,un,2,L,6.395,0.1468,Baixa,Cartaz distante
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Higiene,Creme dental Even - ATACADO (6+ un),Even,70 g,,2.29,un,0.07,kg,32.7143,,Baixa,Loja inferida pelo formato da etiqueta atacado/varejo (padrão Carrefour)
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Higiene,Creme dental Even - VAREJO (1 un),Even,70 g,,2.79,un,0.07,kg,39.8571,,Baixa,Idem acima
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Eletro,Caixa de som JBL Boombox 3 80W,JBL,1 un,1999,1699,un,1,un,1699.0,0.1501,Alta,"No Pix: R$ 1.449,00. Parcelado 15x R$ 113,27"
+18/09/2026,Carrefour,Hipermercado Flores (Nilton Lins),Eletro,TV - modelo não legível,,1 un,,1199,un,1,un,1199.0,,Baixa,
+18/09/2026,DB Atacarejo,Loja 37 - Torquato,Ovos,Ovos brancos granja Vitória grandes,Vitória,30 un,,18.99,cartela,30,un,0.633,,Alta,Emissão da etiqueta 14/09/2026
+18/09/2026,DB Atacarejo,Loja 37 - Torquato,Peixaria,Peixe tambaqui roelo,,kg,,13.99,kg,1,kg,13.99,,Alta,Seção 'Tambaqueria'
+18/09/2026,DB Atacarejo,Loja 37 - Torquato,Peixaria,Peixe tambaqui roelo sem espinha,,kg,,17.99,kg,1,kg,17.99,,Alta,
+18/09/2026,DB Atacarejo,Loja 37 - Torquato,Frios,Linguiça calabresa Sadia fracionada,Sadia,kg,,17.99,kg,1,kg,17.99,,Alta,
+18/09/2026,DB Atacarejo,Loja 37 - Torquato,Frios,Linguiça calabresa Perdigão fracionada,Perdigão,kg,,16.99,kg,1,kg,16.99,,Alta,
+18/09/2026,DB Atacarejo,Loja 37 - Torquato,Bebidas,Suco pronto Fazendinha cítrica,Fazendinha,1 L,,4.99,un,1,L,4.99,,Alta,
+18/09/2026,DB Atacarejo,Loja 37 - Torquato,Bebidas,Suco pronto Fazendinha cítrica,Fazendinha,5 L,,16.99,un,5,L,3.398,,Alta,
+18/09/2026,DB Atacarejo,Loja 37 - Torquato,Bebidas,Refrigerante Guaraná Baré,Baré,1 L,,3.99,un,1,L,3.99,,Baixa,Etiqueta pequena
+18/09/2026,DB Atacarejo,Loja 37 - Torquato,Bebidas,Refrigerante Guaraná Baré PET,Baré,2 L,,5.69,un,2,L,2.845,,Baixa,Etiqueta pequena
+18/09/2026,DB Atacarejo,Loja 37 - Torquato,Higiene,Creme dental Even flúor e cálcio,Even,70 g,,3.09,un,0.07,kg,44.1429,,Alta,Etiqueta emitida 11/09/2026
+18/09/2026,DB Atacarejo,Loja 37 - Torquato,Pet,Ração para cães adulto - marca ilegível,,25 kg,,159.99,un,25,kg,6.3996,,Baixa,
+18/09/2026,DB Atacarejo,Loja 37 - Torquato,Pet,Petisco Pedigree Biscrok,Pedigree,,,21.99,un,,,,,Baixa,Gramatura não legível
+18/09/2026,DB Atacarejo,Loja 37 - Torquato,Eletro,Freezer horizontal Mystic 199 L,Mystic,199 L,,1999.9,un,1,un,1999.9,,Média,"Anunciado como 10x R$ 199,99 - total calculado"
+18/09/2026,DB Atacarejo,Loja 37 - Torquato,Eletro,Freezer horizontal Mystic (~140 L),Mystic,,,1699.95,un,1,un,1699.95,,Média,"À vista R$ 1.699,95 ou 10x R$ 169,99; capacidade não totalmente legível"
+18/09/2026,DB Atacarejo,Loja 37 - Torquato,Automotivo,Pneu Sunset Enzo B1 185/65 R14 86H,Sunset,1 un,,299.9,un,1,un,299.9,,Alta,"Ou 8x R$ 37,49. Etiqueta emitida 11/09/2026"
+18/09/2026,Baratão da Carne,,Cesta,Cesta básica,,1 un,,69.99,un,1,un,69.99,,Alta,
+18/09/2026,Baratão da Carne,,Utilidades,Prato de vidro fundo Nadir Diamante,Nadir,1 un,,9.99,un,1,un,9.99,,Alta,
+18/09/2026,Baratão da Carne,,Utilidades,Pote plástico Gire e Trave M,,1 un,,5.99,un,1,un,5.99,,Alta,
+18/09/2026,Baratão da Carne,,Utilidades,Copo térmico Megafire 30 oz inox,Megafire,30 oz,,79.99,un,1,un,79.99,,Alta,
+18/09/2026,Baratão da Carne,,Mercearia,Biscoito wafer Maxi Pistache Bauducco,Bauducco,104 g,,3.49,un,0.104,kg,33.5577,,Alta,Produto próximo ao vencimento
+18/09/2026,Baratão da Carne,,Bebidas,Bebida láctea Pirakids Milkmoo Pandora,Pirakids,250 ml,,7.99,un,0.25,L,31.96,,Alta,Produto próximo ao vencimento
+18/09/2026,Baratão da Carne,,Bebidas,"Bebida láctea chocolate 1,2 L",,"1,2 L",,7.99,un,1.2,L,6.6583,,Baixa,Nome parcialmente legível; próximo ao vencimento
+18/09/2026,Baratão da Carne,,Mercearia,Gelatina Royal Zero framboesa,Royal,,4.49,2.99,un,,,,0.3341,Média,Validade 10/10/2026
+18/09/2026,Baratão da Carne,,Mercearia,Gelatina Royal Zero morango,Royal,,,0.99,un,,,,,Baixa,Próximo ao vencimento
+18/09/2026,Baratão da Carne,,Mercearia,Cappuccino solúvel baunilha 3 Corações,3 Corações,,21.99,16.99,un,,,,0.2274,Média,Validade 06/10/2026
+18/09/2026,Baratão da Carne,,Mercearia,Cappuccino solúvel cookies & cream 3 Corações,3 Corações,,,19.99,un,,,,,Baixa,
+18/09/2026,Baratão da Carne,,Mercearia,Amendoim japonês Dacolônia,Dacolônia,,14.99,9.99,un,,,,0.3336,Média,Validade 26/09/2026
+18/09/2026,Baratão da Carne,,Limpeza,Detergente líquido Ypê neutro,Ypê,500 ml,,2.99,un,0.5,L,5.98,,Média,"Loja atribuída pelo formato da etiqueta (amarela, 'Tudo em 3x VISA/MASTERCARD')"
+18/09/2026,Baratão da Carne,,Limpeza,Detergente líquido FC limão-verde,FC,500 ml,,1.99,un,0.5,L,3.98,,Média,Idem
+18/09/2026,Baratão da Carne,,Limpeza,Detergente líquido Brinort maçã,Brinort,500 ml,,1.99,un,0.5,L,3.98,,Média,Idem
+18/09/2026,Baratão da Carne,,Limpeza,Detergente líquido Brinort limão,Brinort,500 ml,,1.99,un,0.5,L,3.98,,Média,Idem
+18/09/2026,Baratão da Carne,,Limpeza,Lava-roupas em pó Apyce multiação rosa,Apyce,400 g,,2.99,un,0.4,kg,7.475,,Média,Idem
+18/09/2026,Baratão da Carne,,Limpeza,Detergente em pó ALA,ALA,1 kg,,2.99,un,1,kg,2.99,,Baixa,"Oferta de TV, limite 5 un por cliente; gramatura não confirmada"
+18/09/2026,Baratão da Carne,,Mercearia,Café com leite solúvel refil 3 Corações,3 Corações,100 g,,8.99,un,0.1,kg,89.9,,Média,
+18/09/2026,Baratão da Carne,,Mercearia,Cappuccino Classic refil 3 Corações,3 Corações,100 g,,12.95,un,0.1,kg,129.5,,Média,
+18/09/2026,Baratão da Carne,,Mercearia,Café Santa Clara extra forte,Santa Clara,250 g,,15.69,un,0.25,kg,62.76,,Média,
+18/09/2026,Baratão da Carne,,Higiene,Máscara Salon Line SOS Hidratação,Salon Line,1 kg,,27.99,un,1,kg,27.99,,Média,
+18/09/2026,Baratão da Carne,,Higiene,Gelacola Salon Line cachos icônicos,Salon Line,500 g,,31.99,un,0.5,kg,63.98,,Baixa,
+18/09/2026,Baratão da Carne,,Higiene,Máscara Salon Line 3em1 Multy Milagres,Salon Line,1 kg,,42.99,un,1,kg,42.99,,Média,
+18/09/2026,Baratão da Carne,,Higiene,Máscara Salon Line 3em1 Multy Poderosos,Salon Line,1 kg,,40.99,un,1,kg,40.99,,Média,
+18/09/2026,Baratão da Carne,,Higiene,Creme de pentear Salon Line Definição Máxima,Salon Line,1 kg,,46.99,un,1,kg,46.99,,Média,
+18/09/2026,Baratão da Carne,,Higiene,Creme de pentear Salon Line uva/melancia,Salon Line,1 kg,,46.99,un,1,kg,46.99,,Média,
+18/09/2026,Baratão da Carne,,Açougue,Carne bovina peito,,kg,,24.99,kg,1,kg,24.99,,Baixa,Etiqueta pequena no balcão
+18/09/2026,Não identificada,(faixa 'MENOR PREÇO'),Mercearia,Farinha de mandioca especial Colibri,Colibri,1 kg,,13.99,un,1,kg,13.99,,Baixa,Loja não identificada
+18/09/2026,Não identificada,(faixa 'MENOR PREÇO'),Mercearia,Farinha de mandioca Colibri - atacado,Colibri,1 kg,,5.19,un,1,kg,5.19,,Baixa,Etiqueta de gôndola; grande diferença para o item acima - confirmar se são produtos distintos
+18/09/2026,Não identificada,(faixa 'MENOR PREÇO'),Mercearia,Farinha de mandioca Colibri - varejo,Colibri,1 kg,,5.29,un,1,kg,5.29,,Baixa,Idem
+18/09/2026,Não identificada,(peixaria azulejo azul),Peixaria,Tambaqui inteiro com vísceras,,kg,,18.95,kg,1,kg,18.95,,Média,'Tratamos na hora de graça'
+18/09/2026,Não identificada,(peixaria azulejo azul),Peixaria,Curimatã fresca,,kg,,13.99,kg,1,kg,13.99,,Média,
+18/09/2026,Não identificada,(peixaria azulejo azul),Peixaria,Matrinxã fresca,,kg,,29.99,kg,1,kg,29.99,,Média,
+18/09/2026,Não identificada,(peixaria azulejo azul),Peixaria,Matrinxã (segundo cartaz),,kg,,32.99,kg,1,kg,32.99,,Baixa,
+18/09/2026,Não identificada,(peixaria azulejo azul),Peixaria,Peixe - nome ilegível,,kg,,17.99,kg,1,kg,17.99,,Baixa,
+18/09/2026,Não identificada,(açougue de atendimento),Açougue,Osso buco,,kg,,21.99,kg,1,kg,21.99,,Baixa,Cartaz manuscrito pequeno
+18/09/2026,Não identificada,(açougue de atendimento),Açougue,Pá bovina,,kg,,27.99,kg,1,kg,27.99,,Baixa,Idem
+18/09/2026,Não identificada,(açougue de atendimento),Açougue,Agulha,,kg,,24.99,kg,1,kg,24.99,,Baixa,Idem
+18/09/2026,Não identificada,(açougue de atendimento),Açougue,Costela bovina,,kg,,19.99,kg,1,kg,19.99,,Baixa,Idem
+18/09/2026,Não identificada,(açougue de atendimento),Açougue,Suíno para guisado,,kg,,12.99,kg,1,kg,12.99,,Baixa,Idem
+18/09/2026,Não identificada,(açougue de atendimento),Açougue,Carne de sol,,kg,,34.99,kg,1,kg,34.99,,Baixa,Idem
