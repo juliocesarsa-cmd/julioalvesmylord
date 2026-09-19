@@ -47,6 +47,21 @@ outra fonte. A coluna registra o quanto a leitura é segura:
 - **Brócolis ninja (Carrefour)** — embalagens de peso variável, etiquetas de R$ 6,40 a
   R$ 11,52. Sem o peso impresso não dá para calcular R$/kg.
 
+## Cuidado ao subir o CSV para o Google Sheets
+
+Este CSV usa **ponto como separador decimal** (`0.165`), que é o padrão para arquivos de dados.
+O Google Sheets em português importa o ponto como **separador de milhar**, então `0.165` vira
+`165` e `0.2089` vira `2089`. Isso corrompe silenciosamente qualquer valor com três casas
+decimais — não aparece erro, só números errados.
+
+Antes de importar no Sheets, converta os decimais para vírgula. O arquivo já subiu ao Drive
+nesse formato; se for refazer, use:
+
+```python
+# nas colunas numéricas (índices 7, 8, 10, 12, 13), troque o ponto por vírgula
+valor.replace('.', ',')
+```
+
 ## Como adicionar uma coleta nova
 
 1. Acrescente as linhas no fim de `catalogo.csv`, com a data nova na coluna `Data`.
