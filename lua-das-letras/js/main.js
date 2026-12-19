@@ -1,4 +1,4 @@
-import { LETTERS, getGlyph, evaluateTrace, classify, MIRROR, FLIP, cleanStrokes } from './letters.js';
+import { LETTERS, getGlyph, evaluateTrace, classify, MIRROR, FLIP, cleanStrokes, checkLetter } from './letters.js';
 import { fractionStation } from './fractions.js';
 import { check } from './recognizer.js';
 import { createPad } from './pad.js';
@@ -167,6 +167,7 @@ function station(i) {
     if (st.type === 'trace') return traceStation(i);
     if (st.type === 'dict') return dictStation(i);
     if (st.type === 'word') return wordStation(i);
+    if (st.type === 'sentence') return sentenceStation(i);
     return fractionStation(fracCtx(), st, (avg) => finishStation(i, avg));
   };
   story([st.story], go, 'Vamos lá!');
@@ -227,6 +228,9 @@ function sample(key, strokes) {
   e.last = entry;
 }
 
+// Pauta completa (com porão) quando tem minúscula; só céu e casa quando é tudo maiúsculo.
+const rowsFor = (texts) => (texts.some((t) => /[a-zà-ú]/.test(t)) ? 3 : 2);
+
 function traceStation(i) {
   const st = STATIONS_OF()[i];
   const letters = st.letters || [st.letter];
@@ -237,7 +241,7 @@ function traceStation(i) {
   let key = plan[0][0];
   let k = 0, tries = 0, starSum = 0;
   exerciseShell(st, steps.length, `<p class="instr" id="instr"></p>`);
-  setPad(createPad($('#pad'), [{ type: 'letter', key, mode: steps[0], active: true }], { rows: W.rows || 3 }));
+  setPad(createPad($('#pad'), [{ type: 'letter', key, mode: steps[0], active: true }], { rows: rowsFor(letters) }));
   const instrFor = (m) => m === 'guided' ? `Siga o caminho brilhante: comece na estrela 1.` : m === 'faded' ? `Agora o caminho está mais clarinho. Comece na estrela.` : `Agora é com você! Escreva o ${key} sozinha.`;
   const load = () => {
     tries = 0;
@@ -310,7 +314,7 @@ function dictStation(i) {
       ...(post ? [{ type: 'text', ch: post }] : []),
     ];
   };
-  setPad(createPad($('#pad'), cellsFor(words[0]), { rows: W.rows || 3 }));
+  setPad(createPad($('#pad'), cellsFor(words[0]), { rows: rowsFor(words.map((wd) => wd.w)) }));
   const say = () => speak(words[k].w.toLowerCase(), { rate: 0.85, force: true });
   const load = () => {
     tries = 0;
@@ -336,9 +340,9 @@ function dictStation(i) {
     if (!cleanStrokes(strokes).length) { feedback('Escreva a letra no quadradinho primeiro.'); return; }
     const upper = ans !== ans.toLowerCase();
     let r;
-    if (upper) {
-      const c = check(strokes, ans, 'letter');
-      r = { letter: c.ok ? ans : c.read, mirroredUpper: !!c.mirrored };
+    if (upper || !LETTERS[ans]) {
+      const c = checkLetter(strokes, ans);
+      r = { letter: c.ok ? ans : c.read, mirroredUpper: upper && !!c.mirrored };
     } else r = classify(strokes);
     const sst = stat(ans);
     sst.tries++; tries++;
@@ -393,13 +397,14 @@ function dictStation(i) {
 // Ditado da palavra inteira: um quadradinho por letra.
 function wordStation(i) {
   const st = STATIONS_OF()[i];
-  const words = st.words;
+  const words = st.words.map(withNick);
   let k = 0, tries = 0, okCount = 0;
   exerciseShell(st, words.length, `<div class="listen-row"><button class="big listen" id="hear">${ICON.ear}<span>Ouvir a palavra</span></button><p class="instr">Escreva a palavra, uma letra em cada quadradinho.</p></div>`);
   $('#help').textContent = 'Dica';
-  const cellsFor = (w) => [...w].map((ch, j) => ({ type: 'letter', key: ch, box: true, active: j === 0, mode: 'none', width: Math.max(1.05, getGlyph(ch).width) }));
-  setPad(createPad($('#pad'), cellsFor(words[0]), { rows: 2 }));
-  const say = () => speak(words[k].toLowerCase(), { rate: 0.85, force: true });
+  const cellsFor = (w) => [...w].map((ch, j) => ({ type: 'letter', key: ch, box: true, active: j === 0, mode: 'none', width: Math.max(0.9, getGlyph(ch).width) }));
+  setPad(createPad($('#pad'), cellsFor(words[0]), { rows: rowsFor(words) }));
+  const isName = (w) => w[0] !== w[0].toLowerCase() && w.slice(1) === w.slice(1).toLowerCase();
+  const say = () => speak(words[k].toLowerCase() + (isName(words[k]) ? '. É um nome: começa com letra maiúscula.' : ''), { rate: 0.85, force: true });
   const load = () => { tries = 0; pad.setCells(cellsFor(words[k])); setProg(k, 'cur'); $('#fb').className = 'feedback'; say(); };
   load();
   $('#hear').onclick = say;
@@ -415,24 +420,17 @@ function wordStation(i) {
     const w = words[k];
     const per = pad.cellStrokes();
     if (per.some((p) => !cleanStrokes(p).length)) { feedback('Escreva uma letra em cada quadradinho.'); return; }
-    const res = per.map((strokes, j) => check(strokes, w[j], 'letter'));
+    const { res, tip } = judgeWord(w, per);
+    const bad = res.map((r, j) => (r.ok ? null : j)).filter((j) => j !== null);
     const ws = stat('palavras'); ws.tries++; tries++;
-    res.forEach((r, j) => { const ls = stat(w[j]); ls.tries++; if (r.ok) ls.ok++; if (r.mirrored) ls.mirror++; });
     pad.markCells(res.map((r) => (r.ok ? 'ok' : 'bad')));
-    if (res.every((r) => r.ok)) {
+    if (!bad.length) {
       ws.ok++; if (tries === 1) okCount++;
       const p = pick(PRAISE);
       feedback(`<b>${p}</b> <span class="word">${esc(w)}</span>`, 'good');
       speak(`${p} ${w.toLowerCase()}.`); setProg(k, 'on'); save();
       await wait(1700); return advance();
     }
-    const bad = res.map((r, j) => (r.ok ? null : j)).filter((j) => j !== null);
-    const mirrored = bad.filter((j) => res[j].mirrored);
-    const bd = bad.find((j) => ('BD'.includes(w[j]) && 'BD'.includes(res[j].read || '') && res[j].read !== w[j]));
-    let tip;
-    if (mirrored.length) tip = `A letra ${w[mirrored[0]]} ficou virada. A barriguinha fica pra frente!`;
-    else if (bd !== undefined) tip = w[bd] === 'B' ? `Escute: ${w.toLowerCase()}. No B a boca fecha: bbb.` : `Escute: ${w.toLowerCase()}. No D a língua encosta atrás dos dentes: ddd.`;
-    else tip = bad.length === 1 ? `Quase tudo certo! Olhe de novo a ${bad[0] + 1}ª letra.` : 'Escute de novo e confira as letras laranjas.';
     save();
     if (tries >= 2) {
       ws.help++;
@@ -447,6 +445,98 @@ function wordStation(i) {
     speak(tip);
   };
   const advance = () => { k++; if (k < words.length) return load(); finishStation(i, 1 + (2 * okCount) / words.length); };
+}
+
+// Confere a palavra escrita (um quadradinho por letra) e escolhe a dica mais útil.
+function judgeWord(w, per) {
+  const res = per.map((strokes, j) => checkLetter(strokes, w[j]));
+  res.forEach((r, j) => { const ls = stat(w[j]); ls.tries++; if (r.ok) ls.ok++; if (r.mirrored) ls.mirror++; });
+  const bad = res.map((r, j) => (r.ok ? null : j)).filter((j) => j !== null);
+  const mirrored = bad.filter((j) => res[j].mirrored);
+  const low = (c) => (c || '').toLowerCase();
+  const swapOf = (pair) => bad.find((j) => pair.includes(low(w[j])) && low(res[j].read) && pair.includes(low(res[j].read)) && low(res[j].read) !== low(w[j]));
+  const bd = swapOf('bd'), mn = swapOf('mn'), pb = swapOf('pb');
+  const lw = w.toLowerCase();
+  let tip = '';
+  const small = bad.find((j) => res[j].small);
+  if (small !== undefined) tip = `O ${w[small]} aqui é letra grande: ele sobe até a linha de cima.`;
+  else if (bd !== undefined) tip = low(w[bd]) === 'b' ? `Escute: ${lw}. No B a boca fecha: bbb.` : `Escute: ${lw}. No D a língua encosta atrás dos dentes: ddd.`;
+  else if (pb !== undefined) tip = low(w[pb]) === 'p' ? `Escute: ${lw}. No P sai um ventinho da boca: ppp.` : `Escute: ${lw}. No B a voz vibra: bbb.`;
+  else if (mirrored.length) tip = `A letra ${w[mirrored[0]]} ficou virada. Ela olha pra frente, pro lado que a gente escreve!`;
+  else if (mn !== undefined) tip = low(w[mn]) === 'm' ? `Escute: ${lw}. No M a boca fecha: mmm. São três pauzinhos.` : `Escute: ${lw}. No N a língua sobe: nnn. São dois pauzinhos.`;
+  else if (bad.length === 1) tip = `Quase tudo certo! Olhe de novo a ${bad[0] + 1}ª letra.`;
+  else tip = 'Escute de novo e confira as letras laranjas.';
+  return { res, bad, tip };
+}
+
+// Troca "Gigi" pelo apelido escolhido (só quando o apelido tem letras simples).
+const withNick = (t) => (/^[A-Za-z]+$/.test(S().nick) ? t.replaceAll('Gigi', S().nick) : t);
+
+// Ditado de frases: escreve palavra por palavra; o ponto final aparece sozinho.
+function sentenceStation(i) {
+  const st = STATIONS_OF()[i];
+  const sentences = st.sentences.map(withNick);
+  let k = 0, wi = 0, tries = 0, okCount = 0, cleanSentence = true;
+  exerciseShell(st, sentences.length, `<div class="listen-row"><button class="big listen" id="hear">${ICON.ear}<span>Ouvir a frase</span></button><p class="sentence" id="sent"></p></div>`);
+  $('#help').textContent = 'Dica';
+  const wordsOf = (t) => t.replace(/\.$/, '').split(' ');
+  const cellsFor = (w) => [...w].map((ch, j) => ({ type: 'letter', key: ch, box: true, active: j === 0, mode: 'none', width: Math.max(0.9, getGlyph(ch).width) }));
+  const words = () => wordsOf(sentences[k]);
+  const showSentence = () => {
+    const ws = words();
+    $('#sent').innerHTML = ws.map((w, j) => (j < wi ? `<span class="done">${esc(w)}</span>` : j === wi ? `<span class="cur">${'_ '.repeat(w.length).trim()}</span>` : `<span class="todo">${'_ '.repeat(w.length).trim()}</span>`)).join(' ') + (wi >= ws.length ? '.' : '');
+  };
+  setPad(createPad($('#pad'), cellsFor(words()[0]), { rows: 3 }));
+  const sayAll = () => speak(sentences[k], { rate: 0.85, force: true });
+  const sayWord = () => speak(`${wi === 0 ? 'A frase começa com letra grande. ' : ''}Escreva: ${words()[wi].toLowerCase()}.`, { rate: 0.85, force: true });
+  const loadWord = () => { tries = 0; pad.setCells(cellsFor(words()[wi])); showSentence(); $('#fb').className = 'feedback'; };
+  const loadSentence = async () => { wi = 0; cleanSentence = true; setProg(k, 'cur'); loadWord(); await sayAll(); sayWord(); };
+  loadSentence();
+  $('#hear').onclick = async () => { await sayAll(); sayWord(); };
+  $('#clear').onclick = () => { pad.clear(); pad.markCells([]); };
+  $('#help').onclick = async () => {
+    const w = words()[wi];
+    speak(`${w.toLowerCase()}: ${[...w].join(', ')}.`, { force: true });
+    pad.clear(); pad.markCells([]);
+    for (let j = 0; j < w.length; j++) await pad.demo(w[j], '#ff8a3d', j);
+    stat('frases').help++; cleanSentence = false;
+  };
+  const nextWord = async () => {
+    wi++;
+    if (wi < words().length) { loadWord(); return sayWord(); }
+    showSentence();
+    const fs = stat('frases'); fs.tries++;
+    if (cleanSentence) { fs.ok++; okCount++; }
+    const p = pick(PRAISE);
+    feedback(`<b>${p}</b> <span class="word">${esc(sentences[k])}</span>`, 'good');
+    setProg(k, cleanSentence ? 'on' : 'half'); save();
+    await speak(`${p} ${sentences[k]}`);
+    await wait(900);
+    k++;
+    if (k < sentences.length) return loadSentence();
+    finishStation(i, 1 + (2 * okCount) / sentences.length);
+  };
+  $('#done').onclick = async () => {
+    const w = words()[wi];
+    const per = pad.cellStrokes();
+    if (per.some((p) => !cleanStrokes(p).length)) { feedback('Escreva uma letra em cada quadradinho.'); return; }
+    const { res, bad, tip } = judgeWord(w, per);
+    tries++;
+    pad.markCells(res.map((r) => (r.ok ? 'ok' : 'bad')));
+    if (!bad.length) { save(); feedback(`<b>${pick(PRAISE)}</b> <span class="word">${esc(w)}</span>`, 'good'); await wait(900); return nextWord(); }
+    cleanSentence = false;
+    save();
+    if (tries >= 2) {
+      feedback(`<b>Tudo bem!</b> <span>A palavra é <span class="word">${esc(w)}</span>. Olha como se escreve.</span>`, 'soft');
+      speak(`Tudo bem! A palavra é ${w.toLowerCase()}.`);
+      pad.clear(); pad.markCells([]);
+      for (const j of bad) await pad.demo(w[j], '#ff8a3d', j);
+      return nextWord();
+    }
+    const t = bad.includes(0) && wi === 0 && w[0] !== w[0].toLowerCase() && res[0].read && res[0].read.toLowerCase() === w[0].toLowerCase() ? 'A frase começa com letra grande!' : tip;
+    feedback(`<b>Quase!</b> <span>${esc(t)}</span>`, 'soft');
+    speak(t);
+  };
 }
 
 function finishStation(i, avg) {
@@ -548,7 +638,10 @@ function strokesSVG(entry) {
 
 function parents() {
   const s = S();
-  const keys = ['b', 'd', 'p', 'm', 'n', ...['B', 'D', 'P', 'R', 'M', 'N'].filter((k) => s.stats[k]?.tries)];
+  const focus = ['b', 'd', 'p', 'm', 'n'];
+  const others = Object.keys(s.stats).filter((k) => /^[A-Za-z]$/.test(k) && !focus.includes(k) && s.stats[k]?.tries)
+    .sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()) || (a < b ? -1 : 1));
+  const keys = [...focus, ...others];
   const last7 = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(); d.setDate(d.getDate() - (6 - i));
     const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -563,7 +656,7 @@ function parents() {
     const pct = Math.round((st.ok / st.tries) * 100);
     return `<tr><td class="lt">${k}</td>
       <td><div class="bar"><span style="width:${pct}%"></span></div><b>${pct}%</b> <small>${st.ok} de ${st.tries}</small></td>
-      <td>${st.mirror}</td><td>${k === 'm' || k === 'n' ? st.swap : '–'}</td><td>${st.help}</td></tr>`;
+      <td>${st.mirror}</td><td>${'bdmnBDMN'.includes(k) ? st.swap : '–'}</td><td>${st.help}</td></tr>`;
   }).join('');
   view(`<header class="top light">
       <button class="icon" id="back" aria-label="Voltar ao mapa">${ICON.back}</button>
@@ -580,8 +673,17 @@ function parents() {
       <div class="week">${last7.map((d) => `<div><div class="col"><span style="height:${(d.min / maxMin) * 100}%"></span></div><b>${d.min}</b><small>${esc(d.label)}</small></div>`).join('')}</div>
       <h3>Acertos por letra</h3>
       <div class="scroll"><table>
-        <thead><tr><th>Letra</th><th>Acertos</th><th>Espelhou</th><th>Trocou m/n</th><th>Pediu ajuda</th></tr></thead>
+        <thead><tr><th>Letra</th><th>Acertos</th><th>Espelhou</th><th>Trocou b/d ou m/n</th><th>Pediu ajuda</th></tr></thead>
         <tbody>${rows}</tbody></table></div>
+      <h3>Palavras e frases</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Exercício</th><th>Acertos</th><th>Pediu ajuda</th></tr></thead>
+        <tbody>${[['palavras', 'Palavras inteiras'], ['frases', 'Frases']].map(([k, t]) => {
+          const st = s.stats[k];
+          if (!st?.tries) return `<tr><td>${t}</td><td colspan="2" class="muted">ainda não treinou</td></tr>`;
+          const pct = Math.round((st.ok / st.tries) * 100);
+          return `<tr><td>${t}</td><td><div class="bar"><span style="width:${pct}%"></span></div><b>${pct}%</b> <small>${st.ok} de ${st.tries}</small></td><td>${st.help}</td></tr>`;
+        }).join('')}</tbody></table></div>
       <h3>Frações</h3>
       <div class="scroll"><table>
         <thead><tr><th>Habilidade</th><th>Acertos</th><th>Pediu ajuda</th></tr></thead>

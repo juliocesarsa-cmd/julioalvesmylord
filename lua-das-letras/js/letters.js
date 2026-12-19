@@ -1,5 +1,5 @@
 import { check } from './recognizer.js';
-import { UPPER, DIGITS, widthOf } from './glyphs.js';
+import { UPPER, DIGITS, LOWER, widthOf } from './glyphs.js';
 // Geometria das letras, avaliação do traçado e classificador.
 // Coordenadas "de pauta": x cresce para a direita; y: 0 = linha de cima (ascendente),
 // 1 = linha do meio, 2 = linha de base ("chão"), 3 = linha de baixo (descendente).
@@ -230,9 +230,55 @@ const UPPER_HINTS = {
   E: 'Pauzinho, depois três risquinhos virados pra frente.',
   F: 'Pauzinho, depois dois risquinhos virados pra frente: em cima e no meio.',
 };
+const LOWER_HINTS = {
+  a: 'Primeiro a bolinha, girando pra trás. Depois o pauzinho baixinho, do lado de frente.',
+  c: 'Começa em cima, do lado da frente, e faz uma meia-lua girando pra trás.',
+  e: 'Risquinho no meio da casa, indo pra frente, e depois gira pra trás e pra baixo.',
+  f: 'Começa com o ganchinho lá no alto e desce até o chão. Depois o risquinho na linha do meio.',
+  g: 'Bolinha girando pra trás, depois o pauzinho desce pro porão e faz o ganchinho.',
+  h: 'Pauzinho alto, do céu até o chão. Depois uma ponte só.',
+  i: 'Pauzinho baixinho, só na casa. Depois o pingo.',
+  j: 'Pauzinho desce até o porão e faz o ganchinho pra trás. Depois o pingo.',
+  k: 'Pauzinho alto. Depois um bracinho e uma perninha.',
+  l: 'Um pauzinho alto, lá do céu até o chão.',
+  o: 'Uma bolinha redondinha dentro da casa, girando pra trás.',
+  r: 'Pauzinho baixinho e um galhinho pra frente.',
+  s: 'Começa em cima, do lado da frente, e faz uma cobrinha.',
+  t: 'Pauzinho que não chega no alto, com uma curvinha no chão. Depois o risquinho.',
+  u: 'Desce, faz a curvinha e sobe. Depois o pauzinho do lado de frente.',
+  v: 'Desce na diagonal e sobe de novo, igual um vale.',
+  w: 'Desce, sobe, desce, sobe: dois vales juntinhos.',
+  x: 'Dois risquinhos que se cruzam no meio.',
+  y: 'Risquinho curto, depois um risco comprido que desce até o porão.',
+  z: 'Risquinho em cima, desce na diagonal pra trás, risquinho no chão.',
+};
 export function getGlyph(key) {
   if (LETTERS[key]) return LETTERS[key];
+  if (LOWER[key]) return { width: Math.max(0.5, widthOf(LOWER[key]) + 0.15), strokes: LOWER[key], hint: LOWER_HINTS[key] || '', short: '' };
   const strokes = UPPER[key] || DIGITS[key];
   if (!strokes) return null;
   return { width: widthOf(strokes) + 0.1, strokes, hint: UPPER_HINTS[key] || '', short: '' };
+}
+
+// Confere uma letra qualquer (maiúscula ou minúscula) escrita num quadradinho.
+// Para b, d, p, q, m e n usa o classificador próprio, que olha a pauta.
+export function checkLetter(strokes, expected) {
+  // Letra grande que ficou pequena (só dentro da casa): em nome e começo de frase isso conta.
+  if (/^[A-Z]$/.test(expected)) {
+    const big = cleanStrokes(strokes).filter((st) => st.length > 2);
+    const ys = big.flat().map((p) => p[1]);
+    if (ys.length && Math.min(...ys) > 0.6) return { ok: false, read: expected.toLowerCase(), mirrored: false, small: true };
+  }
+  if (LETTERS[expected]) {
+    const c = classify(strokes);
+    if (c.letter) {
+      const mirrored = c.letter !== expected && (MIRROR[expected] === c.letter || FLIP[expected] === c.letter);
+      return { ok: c.letter === expected, read: c.letter, mirrored };
+    }
+  }
+  const r = check(strokes, expected, /[0-9]/.test(expected) ? 'digit' : 'letter');
+  let read = r.read;
+  // b↔d e p↔q: o "espelho" é outra letra, então o reconhecedor lê a letra trocada.
+  const mirrored = !!r.mirrored || (!!read && (MIRROR[expected] === read || FLIP[expected] === read));
+  return { ok: r.ok, read, mirrored };
 }

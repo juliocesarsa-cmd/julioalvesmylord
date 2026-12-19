@@ -2,7 +2,7 @@
 // compara o desenho com modelos depois de normalizar tamanho e posição.
 // Os modelos saem de glyphs.js, com pequenas variações, mais as versões espelhadas
 // (marcadas com "~") para perceber quando a criança vira a letra.
-import { UPPER, DIGITS, MIRRORABLE } from './glyphs.js';
+import { UPPER, DIGITS, MIRRORABLE, LOWER, MIRRORABLE_LOWER } from './glyphs.js';
 
 const N = 40;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -74,22 +74,36 @@ const variants = (strokes) => {
   return v;
 };
 
-function buildSet(glyphs) {
+// Onde a letra fica na pauta: sobe até o alto? desce pro porão?
+// Pingos (traços minúsculos) não contam para a posição.
+const zoneOf = (strokes) => {
+  const big = strokes.filter((s) => {
+    const xs = s.map((p) => p[0]), ys = s.map((p) => p[1]);
+    return Math.max(...xs) - Math.min(...xs) + Math.max(...ys) - Math.min(...ys) > 0.25;
+  });
+  const ys = (big.length ? big : strokes).flat().map((p) => p[1]);
+  return { asc: Math.min(...ys) < 0.65, desc: Math.max(...ys) > 2.4 };
+};
+
+function buildSet(glyphs, mirrorable = MIRRORABLE) {
   const T = [];
   for (const [ch, strokes] of Object.entries(glyphs)) {
-    for (const v of variants(strokes)) T.push({ ch, mirrored: false, pts: normalize(resampleCloud(v)) });
-    if (MIRRORABLE.has(ch)) for (const v of variants(mirror(strokes))) T.push({ ch, mirrored: true, pts: normalize(resampleCloud(v)) });
+    const zone = zoneOf(strokes);
+    for (const v of variants(strokes)) T.push({ ch, mirrored: false, zone, pts: normalize(resampleCloud(v)) });
+    if (mirrorable.has(ch)) for (const v of variants(mirror(strokes))) T.push({ ch, mirrored: true, zone, pts: normalize(resampleCloud(v)) });
   }
   return T;
 }
 
-let LETTER_SET = null, DIGIT_SET = null;
+let LETTER_SET = null, DIGIT_SET = null, LOWER_SET = null;
 const sets = () => {
   LETTER_SET ||= buildSet(UPPER);
   DIGIT_SET ||= buildSet(DIGITS);
+  LOWER_SET ||= buildSet(LOWER, MIRRORABLE_LOWER);
 };
 
-const usable = (strokes) => strokes.filter((s) => s.length > 1);
+// Um toque só (o pingo do i) vira um tracinho, para não sumir.
+const usable = (strokes) => strokes.filter((s) => s.length).map((s) => (s.length > 1 ? s : [s[0], [s[0][0] + 0.02, s[0][1] + 0.02]]));
 
 // Devolve a lista de candidatos ordenada: [{ch, mirrored, score}], score menor = mais parecido.
 export function rank(strokes, kind = 'letter') {
@@ -98,8 +112,13 @@ export function rank(strokes, kind = 'letter') {
   if (!s.length) return [];
   const pts = normalize(resampleCloud(s));
   const best = new Map();
-  for (const t of kind === 'digit' ? DIGIT_SET : LETTER_SET) {
-    const d = greedy(pts, t.pts);
+  // Nas minúsculas a posição na pauta conta: um "l" e um "i" têm a mesma forma.
+  // A penalidade é suave, porque a criança nem sempre acerta as linhas.
+  const zone = kind === 'lower' ? zoneOf(s) : null;
+  const set = kind === 'digit' ? DIGIT_SET : kind === 'lower' ? LOWER_SET : LETTER_SET;
+  for (const t of set) {
+    let d = greedy(pts, t.pts);
+    if (zone) d *= 1 + 0.3 * ((zone.asc !== t.zone.asc) + (zone.desc !== t.zone.desc));
     const key = t.ch + (t.mirrored ? '~' : '');
     if (!best.has(key) || d < best.get(key).score) best.set(key, { ch: t.ch, mirrored: t.mirrored, score: d });
   }
@@ -110,6 +129,7 @@ export function rank(strokes, kind = 'letter') {
 // Generoso: aceita se o esperado está entre os primeiros e perto do melhor.
 // Só aponta "espelhou" quando a versão virada ganha com folga.
 export function check(strokes, expected, kind = 'letter') {
+  if (kind === 'letter' && expected !== expected.toUpperCase()) kind = 'lower';
   const r = rank(strokes, kind);
   if (!r.length) return { ok: false, empty: true };
   const top = r[0];

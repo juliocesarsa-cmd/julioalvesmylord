@@ -53,6 +53,8 @@ export function createPad(host, cells, { rows = 3 } = {}) {
       x += width;
       return cell;
     });
+    // Geometria publicada no elemento (ajuda a testar o app sem adivinhar posições).
+    host.dataset.geo = JSON.stringify({ u, ox, oy, rows, cells: layout.map((c) => [c.x, c.pad, c.type]) });
     drawBase();
     redrawInk();
   }

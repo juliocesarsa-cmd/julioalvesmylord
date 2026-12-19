@@ -61,7 +61,7 @@ export const ENDING = 'Capítulo 1 completo! Mas a Faísca viu o Sopro do Avesso
 export const PRAISE = ['Isso!', 'Muito bem!', 'Que traço lindo!', 'Arrasou!', 'Brilhou!', 'Perfeito!'];
 
 export const TIPS = {
-  mirror: (k, L) => `Opa, o Sopro do Avesso virou a sua letra! ${L[k]?.short ? `Lembra: ${L[k].short}.` : 'A barriguinha fica virada pra frente, pro lado que a gente escreve.'}`,
+  mirror: (k, L) => `Opa, o Sopro do Avesso virou a sua letra! ${L[k]?.short ? `Lembra: ${L[k].short}.` : 'A letra olha pra frente, pro lado que a gente escreve.'}`,
   faltou: () => 'Quase! Faltou um pedacinho da letra. Vamos de novo?',
   caminho: () => 'Tente ficar bem em cima do caminho brilhante.',
   direcao: () => 'Começa na estrelinha e segue as setinhas, tá?',
@@ -135,50 +135,141 @@ export const fracName = ([n, d]) => `${NUM[n]} ${DEN[d][n === 1 ? 0 : 1]}`;
 
 // ---------- Capítulo 2: Floresta dos Bambus (letra bastão maiúscula) ----------
 export const BAMBUS_INTRO = [
-  'O Sopro do Avesso fugiu para a Floresta dos Bambus! Lá, todas as placas são escritas em letra bastão, com letras grandes.',
-  'Ele trocou o B pelo D em todas as placas da floresta. A placa da BOLA agora diz DOLA, e a do DEDO diz BEDO!',
-  '— {nome}, o B e o D parecem parentes, mas cada um tem seu jeito e seu som — disse a Faísca. — Vamos treinar os dois?',
+  'O Sopro do Avesso fugiu para a Floresta dos Bambus! Lá, as placas são escritas com letras pequenas, e os nomes começam com letra grande, igualzinho na escola.',
+  'Ele trocou o b pelo d em todas as placas da floresta. A placa da bola agora diz dola, e a do dedo diz bedo!',
+  '— {nome}, o b e o d parecem parentes, mas cada um tem seu jeito e seu som — disse a Faísca. — Vamos treinar os dois?',
 ];
 
 export const BAMBUS = [
   {
-    id: 'b-portal', name: 'Portal de Bambu', type: 'trace', letters: ['B'], card: 'esquilo',
-    story: 'O Portal de Bambu precisa de um B bem forte. O B tem duas barriguinhas, viradas pra frente.',
+    id: 'b-portal', name: 'Portal de Bambu', type: 'trace', letters: ['B', 'D'], card: 'esquilo',
+    story: 'O Portal de Bambu só abre com as letras grandes, que começam os nomes: B de Bia e D de Davi. As barriguinhas ficam viradas pra frente.',
     done: 'O portal se abriu, e um esquilinho planou de um bambu pro outro!',
   },
   {
-    id: 'b-riacho', name: 'Riacho Cantante', type: 'trace', letters: ['D'], card: 'libelula',
-    story: 'No Riacho Cantante, a placa do D sumiu. O D tem uma barrigona só, virada pra frente.',
+    id: 'b-riacho', name: 'Riacho Cantante', type: 'trace', letters: ['l', 'i', 't'], card: 'libelula',
+    story: 'No Riacho Cantante, cada letra mora num andar da pauta. O l é alto e sobe até o céu, o i é baixinho e mora só na casa, e o t fica no meio do caminho.',
     done: 'O riacho voltou a cantar, e uma libélula vermelha pousou no seu dedo.',
   },
   {
     id: 'b-sons', name: 'Clareira dos Sons', type: 'dict', card: 'cigarra',
-    story: 'Na Clareira dos Sons, escute bem a palavra. No B a boca fecha: bbb. No D a língua encosta atrás dos dentes: ddd. Escreva a letra que falta!',
+    story: 'Na Clareira dos Sons, escute bem a palavra. No b a boca fecha: bbb. No d a língua encosta atrás dos dentes: ddd. Escreva a letra que falta!',
     done: 'A clareira se encheu de música, e uma cigarra começou a cantar.',
-    words: [{ w: 'BOLA', i: 0 }, { w: 'DEDO', i: 0 }, { w: 'BOTA', i: 0 }, { w: 'DOCE', i: 0 }, { w: 'CABO', i: 2 }, { w: 'NADA', i: 2 }],
+    words: [{ w: 'bola', i: 0 }, { w: 'dedo', i: 0 }, { w: 'bota', i: 0 }, { w: 'doce', i: 0 }, { w: 'cabo', i: 2 }, { w: 'nada', i: 2 }],
   },
   {
-    id: 'b-ponte', name: 'Ponte de Cipó', type: 'trace', letters: ['P', 'R'], card: 'arganaz',
-    story: 'Para atravessar a Ponte de Cipó, treine o P e o R. Os dois têm a barriguinha só em cima, virada pra frente.',
+    id: 'b-ponte', name: 'Ponte de Cipó', type: 'trace', letters: ['a', 'e', 'o'], card: 'arganaz',
+    story: 'Para atravessar a Ponte de Cipó, treine as vogais redondinhas: a, e, o. Todas cabem certinho dentro da casa.',
     done: 'Você atravessou a ponte! Um bichinho dorminhoco acordou pra te dar oi.',
   },
   {
     id: 'b-eco', name: 'Caverna do Eco', type: 'dict', card: 'martim',
-    story: 'Na Caverna do Eco, o M e o N se misturaram. No M a boca fecha: mmm. No N a língua sobe: nnn.',
+    story: 'Na Caverna do Eco, o m e o n se misturaram. No m a boca fecha: mmm. No n a língua sobe: nnn.',
     done: 'O eco agora repete tudo certinho, e um martim-pescador saiu voando.',
-    words: [{ w: 'MÃO', i: 0 }, { w: 'NÃO', i: 0 }, { w: 'MATA', i: 0 }, { w: 'NATA', i: 0 }, { w: 'CAMA', i: 2 }, { w: 'CANA', i: 2 }],
+    words: [{ w: 'mão', i: 0 }, { w: 'não', i: 0 }, { w: 'mata', i: 0 }, { w: 'nata', i: 0 }, { w: 'cama', i: 2 }, { w: 'cana', i: 2 }],
   },
   {
     id: 'b-templo', name: 'Templo da Lua', type: 'word', card: 'bambu',
-    story: 'No Templo da Lua, as placas estão em branco. Escute a palavra e escreva ela inteira, uma letra em cada quadradinho!',
+    story: 'No Templo da Lua, as placas estão em branco. Escute a palavra e escreva ela inteira, uma letra em cada quadradinho. Nome de gente começa com letra grande!',
     done: 'As placas brilharam com as suas letras! O Espírito do Bambu fez uma reverência.',
-    words: ['BOLA', 'DADO', 'NADA', 'MALA', 'DEDO', 'BODE'],
+    words: ['bola', 'dado', 'mala', 'dedo', 'Bia', 'Davi'],
   },
 ];
-export const BAMBUS_ENDING = 'Capítulo 2 completo! O Sopro do Avesso fugiu de novo... dessa vez para o Porto das Lanternas. Mas essa é outra história!';
+export const BAMBUS_ENDING = 'Capítulo 2 completo! O Sopro do Avesso fugiu de novo... dessa vez para o Porto dos Barcos. Mas essa é outra história!';
+
+// ---------- Capítulo 3: Porto dos Barcos (palavras inteiras) ----------
+export const PORTO_INTRO = [
+  'O Sopro do Avesso chegou ao Porto dos Barcos e soprou as letras dos barcos pra dentro do mar!',
+  'Agora os barcos não sabem mais os próprios nomes, e o farol pisca sem parar, todo confuso.',
+  '— {nome}, cada palavra que você escrever volta pro seu barco — disse a Faísca. — Escute com calma e escreva letra por letra!',
+];
+export const PORTO = [
+  {
+    id: 'p-cais', name: 'Cais do Porão', type: 'trace', letters: ['p', 'g', 'j'], card: 'polvo',
+    story: 'No Cais do Porão, as letras descem lá embaixo, até o porão da pauta: p, g e j. O p tem a barriguinha em cima, virada pra frente.',
+    done: 'As cordas do cais se desenrolaram, e um polvo deu um abraço de oito braços!',
+  },
+  {
+    id: 'p-barcos', name: 'Barcos Trocados', type: 'dict', card: 'baiacu',
+    story: 'O Sopro trocou o p pelo b nos barcos. No p a boca solta um ventinho: ppp. No b a voz vibra: bbb. Escreva a letra que falta!',
+    done: 'Os barcos voltaram a ter nome, e um baiacu ficou redondinho de alegria.',
+    words: [{ w: 'pote', i: 0 }, { w: 'bote', i: 0 }, { w: 'bala', i: 0 }, { w: 'pipoca', i: 0 }, { w: 'sapo', i: 2 }, { w: 'lobo', i: 2 }],
+  },
+  {
+    id: 'p-farol', name: 'Farol Piscante', type: 'word', card: 'caranguejo',
+    story: 'O farol esqueceu as palavras. Escute e escreva cada uma inteirinha, uma letra em cada quadradinho.',
+    done: 'O farol parou de piscar à toa e iluminou o mar. Um caranguejo pernalonga acenou com as garras!',
+    words: ['pato', 'bolo', 'pipa', 'barco', 'pedra', 'Pedro'],
+  },
+  {
+    id: 'p-peixes', name: 'Feira dos Peixes', type: 'dict', card: 'aguaviva',
+    story: 'Na Feira dos Peixes, o m e o n se esconderam no meio das palavras. Boca fechada: mmm. Língua em cima: nnn.',
+    done: 'A feira voltou a funcionar, e uma água-viva dançou na água.',
+    words: [{ w: 'menino', i: 0 }, { w: 'banana', i: 2 }, { w: 'limão', i: 2 }, { w: 'cinema', i: 4 }, { w: 'pena', i: 2 }, { w: 'tomate', i: 2 }],
+  },
+  {
+    id: 'p-ondas', name: 'Ondas Viradas', type: 'trace', letters: ['s', 'z', 'a'], card: 'lula',
+    story: 'As ondas adoram virar as letras s, z e a. Todas olham pra frente, pro lado que a gente escreve.',
+    done: 'As ondas se acalmaram, e as lulas-vagalume acenderam o mar de azul.',
+  },
+  {
+    id: 'p-festa', name: 'Festa dos Barcos', type: 'word', card: 'lontra',
+    story: 'É a Festa dos Barcos! Escreva os nomes que estão faltando. Lembre: nome de gente começa com letra grande.',
+    done: 'Todos os barcos acenderam suas lanternas, e uma lontra boiou de barriguinha pra cima, feliz.',
+    words: ['sapo', 'mesa', 'zebra', 'janela', 'Nina', 'Jade'],
+  },
+];
+export const PORTO_ENDING = 'Capítulo 3 completo! Do alto do farol dá pra ver uma ilha brilhando no meio do mar. É pra lá que o Sopro do Avesso fugiu!';
+
+// ---------- Capítulo 4: Ilha das Estrelas (frases) ----------
+export const ILHA_INTRO = [
+  'Na Ilha das Estrelas, o Sopro do Avesso está escondido no santuário, soprando as frases do céu pra longe.',
+  'Cada estrela do céu guarda uma frase. Sem as frases, as estrelas vão se apagando...',
+  '— {nome}, frase começa com letra grande e termina com ponto — lembrou a Faísca. — Vamos devolver as frases pro céu?',
+];
+export const ILHA = [
+  {
+    id: 'i-praia', name: 'Praia das Conchas', type: 'trace', letters: ['A', 'O', 'E'], card: 'gaivota',
+    story: 'Na Praia das Conchas, treine as letras grandes que começam muitas frases: A, O e E.',
+    done: 'As conchas brilharam, e uma gaivota pousou no seu ombro.',
+  },
+  {
+    id: 'i-conchas', name: 'Concha Falante', type: 'sentence', card: 'ermitao',
+    story: 'A concha sussurra frases curtinhas. Escute e escreva palavra por palavra. A primeira palavra começa com letra grande, e o ponto final aparece sozinho!',
+    done: 'A concha ficou contente, e um caranguejo-ermitão saiu pra conhecer você.',
+    sentences: ['O pato nada.', 'A bola caiu.', 'Davi pula.', 'Bia come bolo.'],
+  },
+  {
+    id: 'i-coqueiros', name: 'Coqueiros Trocados', type: 'dict', card: 'estrela',
+    story: 'O Sopro misturou b, d, p, m e n nos coqueiros. Escute bem cada palavra!',
+    done: 'Os coqueiros balançaram, e uma estrela-do-mar acenou da areia.',
+    words: [{ w: 'cabide', i: 2 }, { w: 'tomada', i: 4 }, { w: 'pomba', i: 0 }, { w: 'bambu', i: 2 }, { w: 'banana', i: 4 }, { w: 'dente', i: 0 }],
+  },
+  {
+    id: 'i-ponte', name: 'Ponte das Frases', type: 'sentence', card: 'guardachuva',
+    story: 'Cada tábua da Ponte das Frases é uma palavra. Escreva as frases pra atravessar!',
+    done: 'A ponte ficou firme! Um guarda-chuva antigo saiu pulando de alegria.',
+    sentences: ['O sapo pula.', 'Nina ama doce.', 'Davi bebe suco.', 'Pedro tem um barco.'],
+  },
+  {
+    id: 'i-santuario', name: 'Santuário da Ilha', type: 'word', card: 'tecela',
+    story: 'No Santuário da Ilha, as palavras são mais compridas. Escute com calma e escreva sílaba por sílaba.',
+    done: 'As palavras subiram pro céu e viraram uma ponte de estrelas.',
+    words: ['boneca', 'pipoca', 'sapato', 'madeira', 'abacate', 'Gigi'],
+  },
+  {
+    id: 'i-estrela', name: 'Estrela Mais Alta', type: 'sentence', card: 'golfinho',
+    story: 'O Sopro do Avesso está na Estrela Mais Alta. Escreva as últimas frases e devolva o brilho ao céu!',
+    done: 'O céu inteiro se acendeu, e um golfinho saltou bem alto no mar.',
+    sentences: ['A lua brilha.', 'Gigi ama o mar.', 'O Sopro fugiu.', 'Todo dia tem lua.'],
+  },
+];
+export const ILHA_ENDING = 'O Sopro do Avesso apareceu, envergonhado: — Eu só queria brincar com as letras... Agora o céu brilha de novo, e ele virou seu amigo. Fim da grande aventura! Mas as cartas raras continuam escondidas pelos mapas...';
 
 export const WORLDS = [
-  { id: 'lanternas', name: 'Bairro das Lanternas', subject: 'Escrita', scene: 'lanternas', stations: STATIONS, intro: INTRO, ending: ENDING },
-  { id: 'bambus', name: 'Floresta dos Bambus', subject: 'Escrita · letra bastão', scene: 'bambus', rows: 2, stations: BAMBUS, intro: BAMBUS_INTRO, ending: BAMBUS_ENDING, needs: 'lanternas' },
+  { id: 'lanternas', name: 'Bairro das Lanternas', subject: 'Escrita · letras', scene: 'lanternas', stations: STATIONS, intro: INTRO, ending: ENDING },
+  { id: 'bambus', name: 'Floresta dos Bambus', subject: 'Escrita · letras e palavras', scene: 'bambus', stations: BAMBUS, intro: BAMBUS_INTRO, ending: BAMBUS_ENDING, needs: 'lanternas' },
+  { id: 'porto', name: 'Porto dos Barcos', subject: 'Escrita · palavras', scene: 'porto', stations: PORTO, intro: PORTO_INTRO, ending: PORTO_ENDING, needs: 'bambus' },
+  { id: 'ilha', name: 'Ilha das Estrelas', subject: 'Escrita · frases', scene: 'ilha', stations: ILHA, intro: ILHA_INTRO, ending: ILHA_ENDING, needs: 'porto' },
   { id: 'mercado', name: 'Mercado do Festival', subject: 'Frações', scene: 'mercado', stations: MERCADO, intro: MERCADO_INTRO, ending: MERCADO_ENDING },
 ];

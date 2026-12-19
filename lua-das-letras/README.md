@@ -1,19 +1,25 @@
-# Lua das Letras (mock-up)
+# Lua das Letras
 
 Jogo de treino de escrita para iPad com Apple Pencil, feito para uso em casa.
-Ele treina letra de forma minúscula, com foco nas trocas b/d/p e m/n.
+Ele treina letra bastão como na escola: minúscula, com maiúscula no começo da frase e nos nomes.
+O foco são as trocas b/d, p/b e m/n e as letras espelhadas.
 
-## O que tem nesta versão
+## Aventuras
 
-- **Mapa do Bairro das Lanternas** com 6 lanternas (Capítulo 1 da história).
-- **Lanternas 1 a 3 (b, d, p):** traçado com guia, depois com guia clarinha e depois sem guia, numa pauta colorida (céu, casa e porão).
-- **Lanterna 4:** ditado com b/d/p. A criança ouve a palavra e escreve a letra que falta.
-- **Lanterna 5:** ditado com m/n, usando pares como mão/não, mata/nata e cama/cana.
-- **Lanterna 6:** ditado com todas as letras.
-- **Álbum com 10 cartas** de criaturas inspiradas no folclore japonês. As 4 raras saem quando ela refaz uma lanterna já acesa.
-- **Área dos responsáveis:** segure o botão da lua por 2 segundos e responda a uma conta. Lá aparecem minutos por dia, acertos por letra, espelhamentos, trocas m/n, a primeira escrita e a mais recente de cada letra, e os ajustes (apelido, tempo do aviso de pausa e voz).
-- **Aviso de pausa** depois de 10, 15 ou 20 minutos.
-- Sem luzes piscando. As animações respeitam a opção "reduzir movimento" do iPad.
+- **Cap. 1, Bairro das Lanternas (letras):** traçado de b, d e p com guia, guia clarinha e sem guia, e ditado da letra que falta (b/d/p e m/n).
+- **Cap. 2, Floresta dos Bambus (letras e palavras):** B e D maiúsculos para nomes; l, i e t para usar os andares da pauta; a, e e o; ditado b/d com dica do som; ditado m/n; palavras inteiras, inclusive nomes (Bia, Davi).
+- **Cap. 3, Porto dos Barcos (palavras):** letras que descem pro porão (p, g, j); ditado p/b; s, z e a, que costumam virar; palavras inteiras.
+- **Cap. 4, Ilha das Estrelas (frases):** A, O e E maiúsculos; frases ditadas palavra por palavra, começando com letra grande (o ponto final aparece sozinho).
+- **Mercado do Festival (frações):** pintar, escrever e comparar frações simples.
+- **Álbum com 46 cartas** de criaturas da natureza e do folclore japonês. As raras saem quando ela refaz uma lanterna já acesa.
+- **Área dos responsáveis:** segure o botão da lua por 2 segundos e responda a uma conta. Mostra minutos por dia, acertos por letra, espelhamentos, trocas b/d e m/n, palavras, frases, frações e os ajustes.
+- **Aviso de pausa** depois de 10, 15 ou 20 minutos. Sem luzes piscando.
+
+## Limites conhecidos
+
+- O reconhecimento das letras foi testado só com traços gerados no computador, não com a letra real de uma criança.
+- A ordem dos traços e as dicas de som são as mais comuns; vale conferir com a psicopedagoga.
+- Os textos das cartas não foram conferidos em fonte primária.
 
 ## Como funciona
 

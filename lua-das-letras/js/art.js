@@ -302,7 +302,111 @@ const C = {
     <circle cx="124" cy="92" r="20" fill="#b6c66a"/>
     <circle cx="130" cy="88" r="4" fill="#2b2140"/>
     <path d="M142 92 L156 96 L142 98Z" fill="#5d4037"/>
-    <path d="M150 70 q8 -8 16 0 M156 60 q8 -10 18 -2" stroke="#7a6aa8" stroke-width="3" fill="none"/>`
+    <path d="M150 70 q8 -8 16 0 M156 60 q8 -10 18 -2" stroke="#7a6aa8" stroke-width="3" fill="none"/>`,
+  polvo: () => `
+    <g fill="#e57373">${[50, 72, 94, 116, 138].map((x, i) => `<path d="M${x + 6} 120 Q${x - 6 + i * 3} 160 ${x + 4 + (i % 2 ? 10 : -6)} 176" stroke="#e57373" stroke-width="14" fill="none" stroke-linecap="round"/>`).join('')}</g>
+    <ellipse cx="100" cy="92" rx="52" ry="48" fill="#ef8a80"/>
+    <g fill="#ffd6d0"><circle cx="70" cy="70" r="6"/><circle cx="128" cy="66" r="5"/></g>
+    ${eyes(84, 116, 100, 7)}${blush(70, 130, 114)}
+    <ellipse cx="100" cy="122" rx="8" ry="6" fill="#c75b54"/>`,
+  baiacu: () => `
+    <circle cx="96" cy="102" r="60" fill="#ffe082"/>
+    <g stroke="#e0a800" stroke-width="5" stroke-linecap="round">${Array.from({ length: 14 }, (_, i) => { const a = (i / 14) * Math.PI * 2; return `<path d="M${96 + 60 * Math.cos(a)} ${102 + 60 * Math.sin(a)} l${12 * Math.cos(a)} ${12 * Math.sin(a)}"/>`; }).join('')}</g>
+    <path d="M152 102 L184 80 L184 124Z" fill="#ffca28"/>
+    <ellipse cx="96" cy="124" rx="40" ry="26" fill="#fff8e1"/>
+    ${eyes(80, 112, 92, 8)}<circle cx="96" cy="118" r="6" fill="#e57373"/>`,
+  caranguejo: () => `
+    <g stroke="#e8743b" stroke-width="7" stroke-linecap="round" fill="none"><path d="M70 120 L24 92 L10 150"/><path d="M70 132 L30 150 L22 186"/><path d="M130 120 L176 92 L190 150"/><path d="M130 132 L170 150 L178 186"/><path d="M76 100 L50 60"/><path d="M124 100 L150 60"/></g>
+    <g fill="#f08a4b"><circle cx="46" cy="52" r="14"/><circle cx="154" cy="52" r="14"/></g>
+    <ellipse cx="100" cy="122" rx="44" ry="32" fill="#f08a4b"/>
+    <g stroke="#7a3a1a" stroke-width="4"><path d="M88 96 L84 78 M112 96 L116 78"/></g>
+    ${eyes(84, 116, 74, 6)}${blush(80, 120, 128)}`,
+  aguaviva: () => `
+    <g stroke="#ce93d8" stroke-width="5" fill="none" stroke-linecap="round" opacity=".85">${[70, 88, 106, 124].map((x, i) => `<path d="M${x + 4} 110 q${i % 2 ? 10 : -10} 20 0 40 q${i % 2 ? -10 : 10} 20 0 36"/>`).join('')}</g>
+    <path d="M44 112 Q44 44 100 44 Q156 44 156 112 Q128 102 100 112 Q72 102 44 112Z" fill="#e1bee7" opacity=".95"/>
+    <path d="M70 70 Q100 56 130 70" stroke="#fff" stroke-width="5" fill="none" opacity=".7"/>
+    ${eyes(84, 116, 88, 6)}${blush(74, 126, 100)}`,
+  lula: () => `
+    <circle cx="100" cy="100" r="80" fill="#14204a"/>
+    <g fill="#4fc3f7">${[[40, 50], [160, 60], [150, 160], [46, 150], [100, 30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4"/>`).join('')}</g>
+    <path d="M100 30 L136 76 L64 76Z" fill="#90caf9"/>
+    <ellipse cx="100" cy="100" rx="34" ry="38" fill="#90caf9"/>
+    <g stroke="#90caf9" stroke-width="8" stroke-linecap="round">${[76, 90, 104, 118].map((x) => `<path d="M${x + 6} 130 L${x + 4} 168"/>`).join('')}</g>
+    <g fill="#e1f5fe">${[[82, 118], [100, 124], [118, 118], [90, 72], [110, 72]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5"/>`).join('')}</g>
+    ${eyes(86, 114, 100, 6)}`,
+  lontra: () => `
+    <ellipse cx="100" cy="150" rx="84" ry="14" fill="#4f86c6" opacity=".6"/>
+    <ellipse cx="100" cy="126" rx="58" ry="28" fill="#8d6e63"/>
+    <circle cx="56" cy="104" r="30" fill="#a1887f"/>
+    <ellipse cx="50" cy="112" rx="16" ry="11" fill="#efe3d6"/>
+    ${eyes(46, 66, 98, 5)}<ellipse cx="50" cy="108" rx="4" ry="3" fill="#2b2140"/>
+    <ellipse cx="108" cy="104" rx="16" ry="10" fill="#8d6e63"/><circle cx="110" cy="98" r="9" fill="#e0e0e0"/>`,
+  cavalomarinho: () => `
+    <path d="M110 60 Q140 70 130 100 Q118 130 132 150 Q140 172 116 176 Q100 172 110 160" stroke="#ffb74d" stroke-width="22" fill="none" stroke-linecap="round"/>
+    <circle cx="104" cy="58" r="24" fill="#ffb74d"/>
+    <path d="M86 62 L58 70 L60 58Z" fill="#ffb74d"/>
+    <path d="M116 38 l6 -12 l6 12 l6 -10 l4 14" stroke="#ff9800" stroke-width="4" fill="none"/>
+    ${eyes(100, 100, 54, 6).replace(/<ellipse cx="100" cy="54"[^>]*\/>/, '')}
+    <ellipse cx="126" cy="120" rx="10" ry="16" fill="#ffe0b2"/>`,
+  baleia: () => `
+    <path d="M30 110 Q40 60 110 62 Q170 66 168 112 Q160 150 100 150 Q50 150 30 110Z" fill="#5c7cbc"/>
+    <path d="M160 110 Q186 92 192 70 Q178 84 170 84 Q176 70 170 56 Q160 84 150 104Z" fill="#5c7cbc"/>
+    <path d="M40 120 Q100 150 156 122 Q120 146 80 142Z" fill="#dfe8f7"/>
+    <g stroke="#90caf9" stroke-width="4" stroke-linecap="round"><path d="M92 58 L86 34 M98 56 L100 30 M104 58 L114 36"/></g>
+    ${eyes(64, 84, 104, 5)}${blush(56, 94, 118)}`,
+  gaivota: () => `
+    <path d="M100 104 Q60 70 20 88 Q60 96 84 120Z M100 104 Q140 70 180 88 Q140 96 116 120Z" fill="#eceff1"/>
+    <ellipse cx="100" cy="118" rx="34" ry="24" fill="#fff"/>
+    <circle cx="100" cy="88" r="20" fill="#fff"/>
+    <path d="M100 92 L122 98 L100 102Z" fill="#ffb300"/>
+    ${eyes(92, 108, 84, 4)}
+    <g stroke="#90a4ae" stroke-width="4" fill="none"><path d="M30 88 Q50 80 64 92 M170 88 Q150 80 136 92"/></g>`,
+  ermitao: () => `
+    <path d="M70 124 Q60 60 110 56 Q160 60 150 120Z" fill="#f8bbd0"/>
+    <path d="M86 112 Q90 80 112 78 Q134 82 132 108 Q120 92 108 96 Q96 100 100 112" stroke="#ec407a" stroke-width="5" fill="none"/>
+    <ellipse cx="80" cy="134" rx="30" ry="18" fill="#ef6c45"/>
+    <g fill="#ef6c45"><circle cx="48" cy="130" r="12"/></g>
+    <g stroke="#bf4a2a" stroke-width="4"><path d="M70 120 L64 98 M86 120 L90 98"/></g>
+    ${eyes(64, 90, 96, 5)}`,
+  estrela: () => `
+    <path d="M100 30 L120 80 L174 82 L132 114 L148 166 L100 136 L52 166 L68 114 L26 82 L80 80Z" fill="#ffab91" stroke="#ff7043" stroke-width="5" stroke-linejoin="round"/>
+    <g fill="#ffe0d6">${[[100, 60], [140, 92], [124, 140], [76, 140], [60, 92]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4"/>`).join('')}</g>
+    ${eyes(88, 112, 98, 6)}${blush(80, 120, 112)}
+    <path d="M92 114 Q100 120 108 114" stroke="#2b2140" stroke-width="3" fill="none"/>`,
+  guardachuva: () => `
+    <path d="M30 92 Q100 10 170 92 Q152 82 136 92 Q118 80 100 92 Q82 80 64 92 Q48 82 30 92Z" fill="#7e57c2"/>
+    <path d="M100 40 L64 92 M100 40 L136 92" stroke="#b39ddb" stroke-width="3"/>
+    <rect x="96" y="92" width="8" height="54" fill="#5d4037"/>
+    <ellipse cx="100" cy="164" rx="10" ry="18" fill="#ffccbc"/>
+    <g fill="#fff"><circle cx="86" cy="66" r="10"/></g><circle cx="88" cy="68" r="5" fill="#2b2140"/>
+    <path d="M112 72 Q122 90 116 104" stroke="#e57373" stroke-width="8" stroke-linecap="round" fill="none"/>`,
+  tecela: () => `
+    <circle cx="100" cy="100" r="80" fill="#1f1a5c"/>
+    <g fill="#fff59d">${[[40, 50], [160, 44], [150, 150], [52, 152]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3"/>`).join('')}</g>
+    <path d="M30 140 Q100 60 170 140" stroke="#b3e5fc" stroke-width="10" fill="none" opacity=".5"/>
+    <path d="M100 52 L112 86 L148 88 L120 108 L130 142 L100 122 L70 142 L80 108 L52 88 L88 86Z" fill="#ffe082"/>
+    ${eyes(92, 108, 100, 5)}${blush(84, 116, 110)}
+    <rect x="132" y="120" width="14" height="22" rx="3" fill="#f48fb1"/><path d="M139 120 V108" stroke="#8d6e63" stroke-width="2"/>`,
+  golfinho: () => `
+    <path d="M24 130 Q40 70 110 64 Q150 62 170 86 L190 80 L178 98 Q170 120 130 128 Q80 136 24 130Z" fill="#64b5f6"/>
+    <path d="M100 66 L118 36 L124 68Z" fill="#42a5f5"/>
+    <path d="M40 128 Q100 120 160 104 Q130 128 80 134Z" fill="#e3f2fd"/>
+    <path d="M30 128 L8 112 L14 140Z" fill="#42a5f5"/>
+    ${eyes(150, 150, 88, 5).replace(/<ellipse cx="150"[^>]*\/>/, '')}<circle cx="150" cy="88" r="5" fill="#2b2140"/>
+    <path d="M160 100 Q170 104 178 98" stroke="#2b2140" stroke-width="2.5" fill="none"/>`,
+  peixelua: () => `
+    <ellipse cx="96" cy="100" rx="64" ry="58" fill="#b0bec5"/>
+    <path d="M96 44 L110 6 L124 50Z M96 156 L110 194 L124 150Z" fill="#90a4ae"/>
+    <path d="M152 70 Q176 100 152 130Z" fill="#90a4ae"/>
+    <ellipse cx="96" cy="118" rx="44" ry="26" fill="#eceff1"/>
+    ${eyes(64, 64, 90, 7).replace(/<ellipse cx="64" cy="90"[^>]*\/>/, '')}<circle cx="64" cy="90" r="7" fill="#2b2140"/><circle cx="66" cy="87" r="2.5" fill="#fff"/>
+    <ellipse cx="44" cy="104" rx="6" ry="4" fill="#78909c"/>${blush(70, 70, 106)}`,
+  sopro: () => `
+    <path d="M40 110 Q30 60 80 60 Q90 30 130 44 Q172 40 168 86 Q190 110 160 132 Q150 160 110 150 Q70 166 52 140 Q24 136 40 110Z" fill="#d1c4e9"/>
+    <path d="M60 100 q20 -16 40 0 t40 0" stroke="#9575cd" stroke-width="5" fill="none" stroke-linecap="round"/>
+    ${eyes(86, 118, 104, 7)}${blush(74, 130, 120)}
+    <path d="M90 126 Q102 136 114 126" stroke="#2b2140" stroke-width="3" fill="none"/>
+    <path d="M168 86 q16 -6 22 -20 M164 132 q18 4 26 18" stroke="#b39ddb" stroke-width="4" fill="none" stroke-linecap="round"/>`,
 };
 
 
@@ -338,6 +442,22 @@ export const CARDS = [
   { id: 'macaco', world: 'mercado', name: 'Macaco das Águas Quentes', rare: true, fact: 'No inverno japonês, alguns macacos tomam banho em fontes de água quente no meio da neve.' },
   { id: 'vagalume', world: 'mercado', name: 'Vaga-lume do Verão', rare: true, fact: 'No verão japonês, muitas famílias saem à noite para ver os vaga-lumes perto dos rios.' },
 
+  { id: 'polvo', world: 'porto', name: 'Polvo Abraçador', rare: false, fact: 'O polvo tem oito braços e três corações.' },
+  { id: 'baiacu', world: 'porto', name: 'Baiacu Espinhudo', rare: false, fact: 'Quando leva um susto, o baiacu enche o corpo de água e fica redondo como uma bola.' },
+  { id: 'caranguejo', world: 'porto', name: 'Caranguejo Pernalonga', rare: false, fact: 'No mar do Japão vive o caranguejo-aranha-gigante, que tem as pernas mais compridas de todos os caranguejos.' },
+  { id: 'aguaviva', world: 'porto', name: 'Água-viva Flutuante', rare: false, fact: 'A água-viva não tem cérebro e é feita quase toda de água.' },
+  { id: 'lula', world: 'porto', name: 'Lula-vagalume', rare: false, fact: 'Na primavera, as lulas-vagalume fazem o mar de uma baía do Japão brilhar de azul.' },
+  { id: 'lontra', world: 'porto', name: 'Lontra-marinha', rare: false, fact: 'A lontra-marinha dorme boiando de barriga pra cima e às vezes segura a pata de outra lontra pra não se separarem.' },
+  { id: 'cavalomarinho', world: 'porto', name: 'Cavalo-marinho', rare: true, fact: 'No cavalo-marinho, é o papai que carrega os filhotes numa bolsinha na barriga.' },
+  { id: 'baleia', world: 'porto', name: 'Baleia Cantora', rare: true, fact: 'As baleias-jubarte cantam canções compridas que podem ser ouvidas de longe debaixo d’água.' },
+  { id: 'gaivota', world: 'ilha', name: 'Gaivota do Farol', rare: false, fact: 'As gaivotas conseguem beber água do mar: perto dos olhos elas têm glândulas que tiram o excesso de sal.' },
+  { id: 'ermitao', world: 'ilha', name: 'Caranguejo-ermitão', rare: false, fact: 'O caranguejo-ermitão mora numa concha emprestada e troca de casa quando cresce.' },
+  { id: 'estrela', world: 'ilha', name: 'Estrela-do-mar', rare: false, fact: 'Muitas estrelas-do-mar conseguem fazer crescer de novo um braço que perderam.' },
+  { id: 'guardachuva', world: 'ilha', name: 'Guarda-chuva Saltitante', rare: false, fact: 'Uma lenda japonesa conta que objetos muito antigos, como guarda-chuvas, ganham vida depois de cem anos.' },
+  { id: 'tecela', world: 'ilha', name: 'Estrela Tecelã', rare: false, fact: 'No festival Tanabata, em julho, as pessoas no Japão escrevem desejos em papeizinhos e penduram em galhos de bambu.' },
+  { id: 'golfinho', world: 'ilha', name: 'Golfinho Saltador', rare: false, fact: 'O golfinho dorme com metade do cérebro de cada vez, pra continuar nadando e respirando.' },
+  { id: 'peixelua', world: 'ilha', name: 'Peixe-lua', rare: true, fact: 'O peixe-lua é um dos peixes com espinha mais pesados do mundo e adora tomar sol perto da superfície.' },
+  { id: 'sopro', world: 'ilha', name: 'Sopro do Avesso, agora amigo', rare: true, fact: 'Da história do jogo: ele só queria brincar. Agora ajuda a lembrar pra que lado cada letra olha.' },
 ];
 
 export function creature(id, size = 140) {
@@ -372,9 +492,9 @@ export function mapSVG(lit = [], scene = 'lanternas') {
   const tree = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 Q-4 -40 6 -70" stroke="#5b3a4a" stroke-width="10" fill="none"/>
     <g fill="#ffb7cf"><circle cx="-20" cy="-80" r="30"/><circle cx="20" cy="-90" r="32"/><circle cx="0" cy="-110" r="28"/><circle cx="36" cy="-66" r="20"/></g>
     <g fill="#ffd6e4"><circle cx="-10" cy="-96" r="12"/><circle cx="24" cy="-100" r="10"/></g></g>`;
-  return `<svg viewBox="0 0 1000 700" class="map" role="img" aria-label="Mapa do Bairro das Lanternas">
+  return `<svg viewBox="0 0 1000 700" class="map" role="img" aria-label="Mapa">
   <defs>
-    ${scene === 'bambus' ? '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2a3a"/><stop offset=".6" stop-color="#1f4f4a"/><stop offset="1" stop-color="#3d7a5c"/></linearGradient>' : scene === 'mercado' ? '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a78"/><stop offset=".55" stop-color="#c2508a"/><stop offset="1" stop-color="#ffa36c"/></linearGradient>' : '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1440"/><stop offset=".6" stop-color="#3d2a6e"/><stop offset="1" stop-color="#6b4a8f"/></linearGradient>'}
+    ${scene === 'porto' ? '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1b3e"/><stop offset=".6" stop-color="#1c3a6e"/><stop offset="1" stop-color="#2f5d8f"/></linearGradient>' : scene === 'ilha' ? '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#090a2a"/><stop offset=".55" stop-color="#26206a"/><stop offset="1" stop-color="#5b3f9a"/></linearGradient>' : scene === 'bambus' ? '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2a3a"/><stop offset=".6" stop-color="#1f4f4a"/><stop offset="1" stop-color="#3d7a5c"/></linearGradient>' : scene === 'mercado' ? '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a78"/><stop offset=".55" stop-color="#c2508a"/><stop offset="1" stop-color="#ffa36c"/></linearGradient>' : '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1440"/><stop offset=".6" stop-color="#3d2a6e"/><stop offset="1" stop-color="#6b4a8f"/></linearGradient>'}
     <radialGradient id="glow"><stop offset="0" stop-color="#ffe6a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
     <radialGradient id="moonglow"><stop offset=".4" stop-color="#fff6d0" stop-opacity=".5"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/></radialGradient>
   </defs>
@@ -382,7 +502,19 @@ export function mapSVG(lit = [], scene = 'lanternas') {
   ${stars}
   <circle cx="860" cy="90" r="110" fill="url(#moonglow)"/>
   <path d="M880 40 A55 55 0 1 0 880 150 A72 72 0 0 1 880 40Z" fill="#fff3c4"/>
-${scene === 'bambus' ? `  <path d="M0 440 Q250 380 500 430 T1000 410 L1000 700 L0 700Z" fill="#1d4a3a"/>
+${scene === 'porto' ? `  <path d="M0 330 Q500 300 1000 330 L1000 700 L0 700Z" fill="#12355e"/>
+  ${[360, 420, 480, 540, 600, 660].map((y, i) => `<path d="M${(i * 173) % 300} ${y} q30 -10 60 0 t60 0 M${500 + (i * 97) % 300} ${y + 20} q30 -10 60 0 t60 0" stroke="#4f86c6" stroke-width="3" fill="none" opacity=".6"/>`).join('')}
+  <path d="M0 330 L140 330 L140 700 L0 700Z" fill="#6b4a3a"/>${[0, 1, 2, 3, 4, 5].map((k) => `<rect x="0" y="${340 + k * 60}" width="140" height="6" fill="#4e3529"/>`).join('')}
+  <g transform="translate(90 120)"><rect x="-22" y="0" width="44" height="210" fill="#f4f1ff"/><rect x="-22" y="40" width="44" height="26" fill="#d84b5a"/><rect x="-22" y="110" width="44" height="26" fill="#d84b5a"/><rect x="-30" y="-36" width="60" height="38" rx="6" fill="#ffe08a"/><path d="M-36 -36 H36 L0 -70Z" fill="#d84b5a"/><path d="M30 -18 L260 -60 L260 30Z" fill="#fff3c4" opacity=".18"/></g>
+  ${[[560, 470, 1], [880, 600, 1.2], [300, 640, .9]].map(([x, y, sc]) => `<g transform="translate(${x} ${y}) scale(${sc})"><path d="M-70 0 H70 L50 30 H-50Z" fill="#c9455a"/><rect x="-4" y="-90" width="8" height="90" fill="#4e3529"/><path d="M4 -86 L60 -10 H4Z" fill="#f4f1ff"/><path d="M-4 -70 L-44 -10 H-4Z" fill="#ffe7a3"/></g>`).join('')}
+  ${[[240, 560], [430, 600], [700, 540], [960, 500], [820, 660]].map(([x, y]) => `<g transform="translate(${x} ${y})"><circle r="26" fill="url(#glow)"/><rect x="-9" y="-12" width="18" height="20" rx="6" fill="#ffb347"/></g>`).join('')}
+` : scene === 'ilha' ? `  <path d="M0 470 Q500 440 1000 470 L1000 700 L0 700Z" fill="#1b2a6b"/>
+  <path d="M200 520 Q330 330 520 350 Q700 330 820 520Z" fill="#2f6b4a"/><path d="M200 520 Q510 480 820 520 Q510 560 200 520Z" fill="#e8d6a8"/>
+  <g transform="translate(520 360)"><rect x="-60" y="-10" width="120" height="10" rx="3" fill="#d84b5a"/><rect x="-50" y="0" width="10" height="70" fill="#d84b5a"/><rect x="40" y="0" width="10" height="70" fill="#d84b5a"/><rect x="-46" y="12" width="92" height="7" fill="#d84b5a"/></g>
+  ${[[330, 380], [700, 400], [440, 330]].map(([x, y]) => `<g transform="translate(${x} ${y})"><path d="M0 0 Q-6 -60 10 -110" stroke="#6b4a3a" stroke-width="9" fill="none"/><path d="M10 -110 q-50 -10 -70 20 M10 -110 q50 -10 70 20 M10 -110 q-20 -40 -60 -40 M10 -110 q20 -40 60 -40" stroke="#3f9a5a" stroke-width="12" fill="none" stroke-linecap="round"/></g>`).join('')}
+  ${Array.from({ length: 6 }, (_, i) => `<path d="M${120 + i * 160} ${80 + (i % 3) * 40} l60 30" stroke="#fff3c4" stroke-width="3" stroke-linecap="round" opacity=".7"/>`).join('')}
+  ${[540, 600, 660].map((y, i) => `<path d="M${(i * 211) % 400} ${y} q30 -10 60 0 t60 0 M${600 + (i * 97) % 300} ${y + 10} q30 -10 60 0 t60 0" stroke="#5a7fd6" stroke-width="3" fill="none" opacity=".6"/>`).join('')}
+` : scene === 'bambus' ? `  <path d="M0 440 Q250 380 500 430 T1000 410 L1000 700 L0 700Z" fill="#1d4a3a"/>
   ${[30, 95, 470, 545, 905, 960, 700].map((x, i) => `<g><rect x="${x}" y="${i % 2 ? 40 : 0}" width="${18 + (i % 3) * 4}" height="${700}" fill="${i % 2 ? '#5fae6b' : '#4c9a5a'}"/>${[1, 2, 3, 4, 5, 6].map((k) => `<rect x="${x - 2}" y="${(i % 2 ? 40 : 0) + k * 105}" width="${22 + (i % 3) * 4 + 4}" height="6" rx="3" fill="#2f6f3e"/>`).join('')}<path d="M${x + 10} ${150 + i * 30} q40 -20 70 -6 q-40 4 -70 6Z M${x + 10} ${300 + i * 20} q-40 -20 -66 -2 q36 4 66 2Z" fill="#7cc47f"/></g>`).join('')}
   <g transform="translate(760 520)"><path d="M-70 0 H70 L52 -34 H-52Z" fill="#8d3b3b"/><rect x="-50" y="0" width="100" height="80" fill="#c9a27a"/><rect x="-14" y="30" width="28" height="50" fill="#ffd27a"/></g>
   <ellipse cx="600" cy="650" rx="240" ry="34" fill="#2e86c1" opacity=".45"/>
