@@ -1,3 +1,5 @@
+import { check } from './recognizer.js';
+import { UPPER, DIGITS, widthOf } from './glyphs.js';
 // Geometria das letras, avaliação do traçado e classificador.
 // Coordenadas "de pauta": x cresce para a direita; y: 0 = linha de cima (ascendente),
 // 1 = linha do meio, 2 = linha de base ("chão"), 3 = linha de baixo (descendente).
@@ -157,7 +159,7 @@ export const FLIP = { b: 'p', p: 'b', d: 'q', q: 'd' };
 // ---------- avaliação do traçado ----------
 // free = escrevendo sem modelo: alinha horizontalmente antes de comparar.
 export function evaluateTrace(rawStrokes, key, { free = false } = {}) {
-  const tpl = LETTERS[key];
+  const tpl = getGlyph(key);
   let strokes = cleanStrokes(rawStrokes);
   if (!strokes.length) return { stars: 0, empty: true };
   if (free) {
@@ -192,8 +194,16 @@ export function evaluateTrace(rawStrokes, key, { free = false } = {}) {
   });
   const orderOK = used.every((v, i) => i === 0 || v >= used[i - 1]);
 
-  const cls = classify(strokes);
-  const mirrored = cls.letter && cls.letter !== key && (MIRROR[key] === cls.letter || FLIP[key] === cls.letter);
+  let mirrored, read;
+  if (LETTERS[key]) {
+    const cls = classify(strokes);
+    read = cls.letter;
+    mirrored = !!(cls.letter && cls.letter !== key && (MIRROR[key] === cls.letter || FLIP[key] === cls.letter));
+  } else {
+    const r = check(strokes, key, /[0-9]/.test(key) ? 'digit' : 'letter');
+    read = r.read;
+    mirrored = !!r.mirrored;
+  }
   const good = coverage >= 0.72 && precision >= 0.65 && !mirrored;
   let stars = 1;
   if (good) stars = coverage >= 0.85 && precision >= 0.8 && directionOK && orderOK ? 3 : 2;
@@ -203,5 +213,26 @@ export function evaluateTrace(rawStrokes, key, { free = false } = {}) {
   else if (coverage < 0.72) tip = 'faltou';
   else if (precision < 0.65) tip = 'caminho';
   else if (!directionOK || !orderOK) tip = 'direcao';
-  return { stars, good, coverage, precision, directionOK, orderOK, mirrored, read: cls.letter, tip };
+  return { stars, good, coverage, precision, directionOK, orderOK, mirrored, read, tip };
+}
+
+// ---------- acesso unificado: minúsculas (acima), maiúsculas e números (glyphs.js) ----------
+const UPPER_HINTS = {
+  B: 'Primeiro o pauzinho, de cima até o chão. Depois as duas barriguinhas, viradas pra frente.',
+  D: 'Primeiro o pauzinho, de cima até o chão. Depois uma barrigona virada pra frente.',
+  P: 'Primeiro o pauzinho, de cima até o chão. A barriguinha fica só em cima, virada pra frente.',
+  R: 'Faz um P e depois a perninha, saindo da barriguinha até o chão.',
+  N: 'Pauzinho, desce na diagonal, e outro pauzinho. O N tem dois pés no chão.',
+  M: 'Pauzinho, um V no meio e outro pauzinho. O M tem dois pauzinhos e um V.',
+  S: 'Começa lá em cima, do lado da frente, e faz uma cobrinha pra trás e pra frente.',
+  Z: 'Risquinho em cima, desce na diagonal pra trás, risquinho no chão.',
+  J: 'Desce o pauzinho e faz o ganchinho pra trás no final.',
+  E: 'Pauzinho, depois três risquinhos virados pra frente.',
+  F: 'Pauzinho, depois dois risquinhos virados pra frente: em cima e no meio.',
+};
+export function getGlyph(key) {
+  if (LETTERS[key]) return LETTERS[key];
+  const strokes = UPPER[key] || DIGITS[key];
+  if (!strokes) return null;
+  return { width: widthOf(strokes) + 0.1, strokes, hint: UPPER_HINTS[key] || '', short: '' };
 }

@@ -66,3 +66,72 @@ export const TIPS = {
   caminho: () => 'Tente ficar bem em cima do caminho brilhante.',
   direcao: () => 'Começa na estrelinha e segue as setinhas, tá?',
 };
+
+// ---------- Mundo das frações ----------
+export const MERCADO_INTRO = [
+  'Depois que as lanternas acenderam, o Festival abriu o Mercado! Mas o Sopro do Avesso passou por aqui também e bagunçou as contas das barracas.',
+  'Os vendedores não sabem mais dividir os bolos, os doces e as fitas em partes iguais. — {nome}, você sabe o que é uma fração? — perguntou a Faísca.',
+  'Uma fração mostra pedaços iguais de um inteiro. O número de baixo diz em quantos pedaços o inteiro foi dividido. O número de cima diz quantos pedaços a gente pegou.',
+];
+
+// Tipos de fase: paint (pintar), write (escrever a fração), compare (qual é maior), story (problema e escrever).
+export const MERCADO = [
+  {
+    id: 'm-bolos', name: 'Barraca dos Bolos', type: 'paint', shape: 'pizza', card: 'mochi',
+    story: 'Na Barraca dos Bolos, cada cliente pede um pedaço diferente. Pinte a parte do bolo que cada um pediu!',
+    done: 'Os bolos foram divididos direitinho! Um bolinho da sorte pulou do balcão pra te agradecer.',
+    items: [[1, 2], [1, 4], [3, 4], [1, 3], [2, 3], [5, 8]],
+  },
+  {
+    id: 'm-doces', name: 'Barraca de Doces', type: 'write', shape: 'pizza', card: 'peixedoce',
+    story: 'Na Barraca de Doces, as plaquinhas perderam os números. Olhe a parte pintada e escreva a fração: em cima os pedaços pintados, embaixo o total de pedaços.',
+    done: 'As plaquinhas estão certinhas de novo. O Peixinho de Doce nadou pelo ar de tanta alegria!',
+    items: [[1, 2], [2, 4], [1, 3], [3, 5], [4, 6], [3, 8]],
+  },
+  {
+    id: 'm-fitas', name: 'Lojinha de Fitas', type: 'paint', shape: 'bar', card: 'kappa',
+    story: 'Na Lojinha de Fitas, as fitas são divididas em partes iguais. Pinte o pedaço de fita que cada cliente quer.',
+    done: 'Que fitas lindas! O Duende do Riacho amarrou uma no pratinho da cabeça.',
+    items: [[2, 5], [1, 6], [4, 5], [5, 6], [3, 8], [7, 10]],
+  },
+  {
+    id: 'm-balanca', name: 'Balança do Mercado', type: 'compare', card: 'shisa',
+    story: 'Na Balança do Mercado, toque na fração que é MAIOR. Olhe bem os desenhos antes de escolher!',
+    done: 'A balança ficou equilibrada. O Leãozinho Guardião voltou pro telhado, todo orgulhoso.',
+    items: [[[1, 4], [3, 4]], [[2, 5], [4, 5]], [[5, 6], [2, 6]], [[1, 2], [1, 4]], [[1, 3], [1, 2]], [[1, 8], [1, 3]]],
+  },
+  {
+    id: 'm-historias', name: 'Contador de Histórias', type: 'story', card: 'baku',
+    story: 'O Contador de Histórias tem probleminhas para você. Escute, pense e escreva a fração.',
+    done: 'O Contador adorou suas respostas! O Comedor de Pesadelos fez uma soneca tranquila.',
+    items: [
+      { t: 'A Faísca dividiu uma pizza em 4 pedaços iguais e comeu 1. Que fração da pizza ela comeu?', f: [1, 4], shape: 'pizza' },
+      { t: 'Um bolo foi cortado em 6 pedaços iguais. Foram vendidos 5. Que fração do bolo foi vendida?', f: [5, 6], shape: 'pizza' },
+      { t: 'Uma fita tem 5 partes iguais. 2 partes são cor-de-rosa. Que fração da fita é cor-de-rosa?', f: [2, 5], shape: 'bar' },
+      { t: 'Uma barra de chocolate tem 8 quadradinhos. Você comeu 3. Que fração você comeu?', f: [3, 8], shape: 'bar' },
+      { t: 'Uma torta foi dividida em 3 partes iguais. Sobraram 2. Que fração da torta sobrou?', f: [2, 3], shape: 'pizza' },
+      { t: 'Um tapete tem 7 listras iguais. 4 são azuis. Que fração do tapete é azul?', f: [4, 7], shape: 'bar' },
+    ],
+  },
+  {
+    id: 'm-feira', name: 'Grande Feira', type: 'mix', card: 'daruma',
+    story: 'A Grande Feira vai começar! Use tudo o que você aprendeu para ajudar todas as barracas ao mesmo tempo.',
+    done: 'O Mercado está funcionando de novo! O Boneco da Persistência pintou o segundo olho: o pedido dele se realizou.',
+    items: [
+      { type: 'paint', shape: 'pizza', f: [3, 6] }, { type: 'write', shape: 'bar', f: [2, 7] },
+      { type: 'compare', pair: [[3, 8], [6, 8]] }, { type: 'paint', shape: 'bar', f: [4, 9] },
+      { type: 'write', shape: 'pizza', f: [5, 8] }, { type: 'compare', pair: [[1, 5], [1, 2]] },
+    ],
+  },
+];
+export const MERCADO_ENDING = 'O Mercado do Festival está salvo! Você virou especialista em frações. Treine de novo para achar as cartas raras!';
+
+// Nome da fração em português: 3/4 = "três quartos".
+const NUM = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez'];
+const DEN = { 2: ['meio', 'meios'], 3: ['terço', 'terços'], 4: ['quarto', 'quartos'], 5: ['quinto', 'quintos'], 6: ['sexto', 'sextos'], 7: ['sétimo', 'sétimos'], 8: ['oitavo', 'oitavos'], 9: ['nono', 'nonos'], 10: ['décimo', 'décimos'] };
+export const fracName = ([n, d]) => `${NUM[n]} ${DEN[d][n === 1 ? 0 : 1]}`;
+
+export const WORLDS = [
+  { id: 'lanternas', name: 'Bairro das Lanternas', subject: 'Escrita', scene: 'lanternas', stations: STATIONS, intro: INTRO, ending: ENDING },
+  { id: 'mercado', name: 'Mercado do Festival', subject: 'Frações', scene: 'mercado', stations: MERCADO, intro: MERCADO_INTRO, ending: MERCADO_ENDING },
+];

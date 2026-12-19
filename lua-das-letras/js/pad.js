@@ -1,30 +1,38 @@
-// Área de escrita: pauta colorida (céu, casa, porão), guias da letra e captura da caneta.
-import { LETTERS } from './letters.js';
+// Área de escrita: pauta colorida, guias da letra e captura da caneta.
+// rows: 3 = pauta completa (céu, casa, porão) para minúsculas;
+//       2 = céu e casa, para maiúsculas e números (letra bastão).
+// Os traços ficam guardados em unidades da pauta, em coordenadas globais,
+// e são divididos entre as células (quadradinhos) pela posição.
+import { getGlyph } from './letters.js';
 
 const LETTER_FONT = '"Andika", "Comic Sans MS", system-ui, sans-serif';
 
-export function createPad(host, cells) {
+export function createPad(host, cells, { rows = 3 } = {}) {
   host.innerHTML = '<canvas class="base"></canvas><canvas class="ink"></canvas>';
   const base = host.querySelector('.base');
   const ink = host.querySelector('.ink');
   const bctx = base.getContext('2d');
   const ictx = ink.getContext('2d');
   let u = 100, ox = 0, oy = 0, dpr = 1, layout = [];
-  let strokes = []; // em coordenadas de pauta, relativas à célula ativa
+  let strokes = [];
   let current = null;
   let penSeen = false;
   let anim = null;
-  const active = () => layout.find((c) => c.active) || layout[0];
+  const activeIndex = () => Math.max(0, layout.findIndex((c) => c.active));
+  const writable = () => layout.filter((c) => c.type !== 'text');
 
   function measureText(ch, size) {
     bctx.font = `${size}px ${LETTER_FONT}`;
     return bctx.measureText(ch).width;
   }
-  function xRatio() {
+  // Tamanho da fonte para que a letra impressa encaixe na pauta.
+  function fontSize(unit) {
     bctx.font = `100px ${LETTER_FONT}`;
-    const m = bctx.measureText('x');
-    return (m.actualBoundingBoxAscent || 50) / 100;
+    if (rows === 3) return unit / ((bctx.measureText('x').actualBoundingBoxAscent || 50) / 100);
+    return (2 * unit) / ((bctx.measureText('H').actualBoundingBoxAscent || 70) / 100);
   }
+  const cellWidth = (c, unit) =>
+    c.type === 'text' ? measureText(c.ch, fontSize(unit)) / unit + 0.12 : (c.width || getGlyph(c.key)?.width || 1.3) + 0.5;
 
   function doLayout() {
     const w = host.clientWidth, h = host.clientHeight;
@@ -33,17 +41,14 @@ export function createPad(host, cells) {
       c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
       c.style.width = w + 'px'; c.style.height = h + 'px';
     }
-    const fontSize = (unit) => unit / xRatio();
-    const widthUnits = (unit) =>
-      cells.reduce((acc, c) => acc + (c.type === 'text' ? measureText(c.ch, fontSize(unit)) / unit + 0.12 : (c.width || LETTERS[c.key]?.width || 1.3) + 0.5), 0);
-    u = Math.min(h / 3.6, 200);
-    const total = widthUnits(u);
-    if (total * u > w * 0.92) u = (w * 0.92) / total;
-    const totalPx = widthUnits(u) * u;
-    ox = (w - totalPx) / 2; oy = (h - 3 * u) / 2;
+    const total = (unit) => cells.reduce((a, c) => a + cellWidth(c, unit), 0);
+    u = Math.min(h / (rows + 0.6), 200);
+    if (total(u) * u > w * 0.94) u = (w * 0.94) / total(u);
+    if (total(u) * u > w * 0.94) u = (w * 0.94) / total(u);
+    ox = (w - total(u) * u) / 2; oy = (h - rows * u) / 2;
     let x = 0;
     layout = cells.map((c) => {
-      const width = c.type === 'text' ? measureText(c.ch, fontSize(u)) / u + 0.12 : (c.width || LETTERS[c.key]?.width || 1.3) + 0.5;
+      const width = cellWidth(c, u);
       const cell = { ...c, x, width, pad: c.type === 'text' ? 0.06 : 0.25 };
       x += width;
       return cell;
@@ -52,14 +57,15 @@ export function createPad(host, cells) {
     redrawInk();
   }
 
-  const P = (cell, [x, y]) => [(ox + (cell.x + cell.pad + x) * u) * dpr, (oy + y * u) * dpr];
+  const G = ([x, y]) => [(ox + x * u) * dpr, (oy + y * u) * dpr];
+  const toGlobal = (cell, [x, y]) => [x + cell.x + cell.pad, y];
 
   function drawBase() {
     const W = base.width, H = base.height;
     bctx.setTransform(1, 0, 0, 1, 0, 0);
     bctx.clearRect(0, 0, W, H);
     const y = (k) => (oy + k * u) * dpr;
-    const zones = [['#e3f1ff', 0, 1], ['#fff6e3', 1, 2], ['#efe3d6', 2, 3]];
+    const zones = rows === 3 ? [['#e3f1ff', 0, 1], ['#fff6e3', 1, 2], ['#efe3d6', 2, 3]] : [['#e3f1ff', 0, 1], ['#fff6e3', 1, 2]];
     for (const [col, a, b] of zones) { bctx.fillStyle = col; bctx.fillRect(0, y(a), W, y(b) - y(a)); }
     const rule = (k, col, wdt, dash) => {
       bctx.beginPath(); bctx.setLineDash(dash.map((d) => d * dpr));
@@ -69,39 +75,40 @@ export function createPad(host, cells) {
     rule(0, '#8fb8e8', 2, [10, 8]);
     rule(1, '#d9a74a', 2, [10, 8]);
     rule(2, '#7a4f2a', 4, []);
-    rule(3, '#b99a7a', 2, [10, 8]);
+    if (rows === 3) rule(3, '#b99a7a', 2, [10, 8]);
     bctx.setLineDash([]);
-    // direção da escrita
     bctx.fillStyle = '#7a6aa8'; bctx.font = `${Math.max(14, u * 0.16) * dpr}px Fredoka, system-ui, sans-serif`;
     bctx.fillText('→', 10 * dpr, y(0) + u * 0.22 * dpr);
 
     for (const cell of layout) {
       if (cell.type === 'text') {
         bctx.fillStyle = '#2b2140';
-        bctx.font = `${(u / xRatio()) * dpr}px ${LETTER_FONT}`;
+        bctx.font = `${fontSize(u) * dpr}px ${LETTER_FONT}`;
         bctx.textBaseline = 'alphabetic';
         bctx.fillText(cell.ch, (ox + (cell.x + cell.pad) * u) * dpr, y(2));
-      } else {
-        const x0 = (ox + (cell.x + 0.06) * u) * dpr, x1 = (ox + (cell.x + cell.width - 0.06) * u) * dpr;
-        if (cell.box) {
-          bctx.fillStyle = 'rgba(255,255,255,.55)';
-          roundRect(bctx, x0, y(-0.05), x1 - x0, y(3.05) - y(-0.05), 14 * dpr); bctx.fill();
-          bctx.strokeStyle = '#ff7fa6'; bctx.lineWidth = 3 * dpr; bctx.setLineDash([8 * dpr, 6 * dpr]);
-          roundRect(bctx, x0, y(-0.05), x1 - x0, y(3.05) - y(-0.05), 14 * dpr); bctx.stroke(); bctx.setLineDash([]);
-        }
-        if (cell.mode && cell.mode !== 'none') drawGuide(cell);
+        continue;
       }
+      const x0 = (ox + (cell.x + 0.06) * u) * dpr, x1 = (ox + (cell.x + cell.width - 0.06) * u) * dpr;
+      if (cell.box) {
+        const top = y(-0.05), bot = y(rows + 0.05);
+        bctx.fillStyle = 'rgba(255,255,255,.55)';
+        roundRect(bctx, x0, top, x1 - x0, bot - top, 14 * dpr); bctx.fill();
+        bctx.strokeStyle = cell.state === 'ok' ? '#3cb371' : cell.state === 'bad' ? '#e0702e' : '#ff7fa6';
+        bctx.lineWidth = 3 * dpr; bctx.setLineDash(cell.state ? [] : [8 * dpr, 6 * dpr]);
+        roundRect(bctx, x0, top, x1 - x0, bot - top, 14 * dpr); bctx.stroke(); bctx.setLineDash([]);
+      }
+      if (cell.mode && cell.mode !== 'none') drawGuide(cell);
     }
   }
 
   function drawGuide(cell) {
-    const tpl = LETTERS[cell.key];
-    const guided = cell.mode === 'guided';
-    const faded = cell.mode === 'faded';
+    const tpl = getGlyph(cell.key);
+    const guided = cell.mode === 'guided', faded = cell.mode === 'faded';
+    const P = (p) => G(toGlobal(cell, p));
     if (guided || faded) {
       for (const s of tpl.strokes) {
         bctx.beginPath();
-        s.forEach((p, i) => { const [x, y] = P(cell, p); i ? bctx.lineTo(x, y) : bctx.moveTo(x, y); });
+        s.forEach((p, i) => { const [x, y] = P(p); i ? bctx.lineTo(x, y) : bctx.moveTo(x, y); });
         bctx.lineCap = 'round'; bctx.lineJoin = 'round';
         if (guided) { bctx.strokeStyle = 'rgba(255,200,90,.45)'; bctx.lineWidth = u * 0.28 * dpr; bctx.setLineDash([]); }
         else { bctx.strokeStyle = 'rgba(122,106,168,.55)'; bctx.lineWidth = 3 * dpr; bctx.setLineDash([3 * dpr, 9 * dpr]); }
@@ -110,19 +117,21 @@ export function createPad(host, cells) {
     }
     if (guided) {
       tpl.strokes.forEach((s, si) => {
-        // setas ao longo do traço
         const n = s.length;
-        const marks = n > 3 ? [Math.floor(n * 0.3), Math.floor(n * 0.62), Math.floor(n * 0.88)] : [0];
-        for (const i of marks) {
-          const a = n > 3 ? s[i] : s[0], b = n > 3 ? s[Math.min(i + 1, n - 1)] : s[1];
-          const at = n > 3 ? a : [(s[0][0] + s[1][0]) / 2, (s[0][1] + s[1][1]) / 2];
-          arrow(P(cell, at), Math.atan2(b[1] - a[1], b[0] - a[0]));
+        if (n > 3) {
+          for (const i of [Math.floor(n * 0.3), Math.floor(n * 0.62), Math.floor(n * 0.88)]) {
+            const a = s[i], b = s[Math.min(i + 1, n - 1)];
+            arrow(P(a), Math.atan2(b[1] - a[1], b[0] - a[0]));
+          }
+        } else {
+          for (let k = 1; k < n; k++) {
+            const a = s[k - 1], b = s[k];
+            arrow(P([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]), Math.atan2(b[1] - a[1], b[0] - a[0]));
+          }
         }
-        star(P(cell, s[0]), si + 1);
+        star(P(s[0]), si + 1);
       });
-    } else if (faded) {
-      star(P(cell, tpl.strokes[0][0]), 1);
-    }
+    } else if (faded) star(P(tpl.strokes[0][0]), 1);
   }
 
   function arrow([x, y], ang) {
@@ -144,28 +153,36 @@ export function createPad(host, cells) {
     bctx.restore(); bctx.textAlign = 'start';
   }
 
-  function inkStyle(color = '#4a2d8a') {
+  function drawStroke(s, color = '#4a2d8a') {
+    if (!s.length) return;
     ictx.lineCap = 'round'; ictx.lineJoin = 'round';
     ictx.strokeStyle = color; ictx.lineWidth = Math.max(5, u * 0.075) * dpr;
-  }
-  function drawStroke(s, cell, color) {
-    if (!s.length) return;
-    inkStyle(color);
     ictx.beginPath();
-    s.forEach((p, i) => { const [x, y] = P(cell, p); i ? ictx.lineTo(x, y) : ictx.moveTo(x, y); });
-    if (s.length === 1) { const [x, y] = P(cell, s[0]); ictx.lineTo(x + 0.1, y); }
+    s.forEach((p, i) => { const [x, y] = G(p); i ? ictx.lineTo(x, y) : ictx.moveTo(x, y); });
+    if (s.length === 1) { const [x, y] = G(s[0]); ictx.lineTo(x + 0.1, y); }
     ictx.stroke();
   }
-  function redrawInk() {
+  function redrawInk(color) {
     ictx.clearRect(0, 0, ink.width, ink.height);
-    const cell = active();
-    for (const s of strokes) drawStroke(s, cell);
+    for (const s of strokes) drawStroke(s, color);
   }
 
-  const toLetter = (e) => {
+  // Traços de uma célula, em coordenadas da letra.
+  function strokesFor(i) {
+    const cell = layout[i];
+    if (!cell) return [];
+    const w = writable();
+    const inside = (s) => {
+      const mx = s.reduce((a, p) => a + p[0], 0) / s.length;
+      if (w.length === 1) return true;
+      return mx >= cell.x && mx < cell.x + cell.width;
+    };
+    return strokes.filter(inside).map((s) => s.map(([x, y]) => [x - cell.x - cell.pad, y]));
+  }
+
+  const toUnits = (e) => {
     const r = ink.getBoundingClientRect();
-    const cell = active();
-    return [((e.clientX - r.left - ox) / u) - cell.x - cell.pad, (e.clientY - r.top - oy) / u];
+    return [(e.clientX - r.left - ox) / u, (e.clientY - r.top - oy) / u];
   };
   const accept = (e) => {
     if (e.pointerType === 'pen') penSeen = true;
@@ -175,15 +192,14 @@ export function createPad(host, cells) {
     if (!accept(e) || anim) return;
     e.preventDefault();
     ink.setPointerCapture(e.pointerId);
-    current = [toLetter(e)];
+    current = [toUnits(e)];
     strokes.push(current);
-    host.dispatchEvent(new CustomEvent('inkstart'));
     redrawInk();
   });
   ink.addEventListener('pointermove', (e) => {
     if (!current || !accept(e)) return;
-    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
-    for (const ev of evs.length ? evs : [e]) current.push(toLetter(ev));
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const ev of evs.length ? evs : [e]) current.push(toUnits(ev));
     redrawInk();
   });
   const end = () => { if (current) { current = null; host.dispatchEvent(new CustomEvent('inkend')); } };
@@ -197,25 +213,34 @@ export function createPad(host, cells) {
   doLayout();
 
   return {
-    get strokes() { return strokes.map((s) => s.slice()); },
+    get strokes() { return strokesFor(activeIndex()).map((s) => s.slice()); },
+    // Traços de cada quadradinho, na ordem dos quadradinhos.
+    cellStrokes() { return layout.map((c, i) => (c.type === 'text' ? null : strokesFor(i))).filter(Boolean); },
+    hasInk() { return strokes.some((s) => s.length > 1); },
     clear() { strokes = []; redrawInk(); },
     setCells(next) { cells = next; strokes = []; doLayout(); },
-    showInk(color) { ictx.clearRect(0, 0, ink.width, ink.height); for (const s of strokes) drawStroke(s, active(), color); },
-    // Anima o traçado modelo da letra; resolve quando termina.
-    demo(key, color = '#ff8a3d') {
-      const cell = active();
-      const tpl = LETTERS[key || cell.key];
+    // Marca o estado de cada quadradinho ('ok' / 'bad' / undefined).
+    markCells(states) {
+      let k = 0;
+      cells = cells.map((c) => (c.type === 'text' ? c : { ...c, state: states[k++] }));
+      const keep = strokes; doLayout(); strokes = keep; redrawInk();
+    },
+    // Anima o traçado modelo da letra no quadradinho indicado (padrão: o ativo).
+    demo(key, color = '#ff8a3d', cellIndex) {
+      const ci = cellIndex ?? activeIndex();
+      const cell = layout[ci];
+      const tpl = getGlyph(key || cell.key);
       const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
       return new Promise((res) => {
-        const pts = tpl.strokes.map((s) => densify(s));
+        const pts = tpl.strokes.map((s) => densify(s).map((p) => toGlobal(cell, p)));
         const total = pts.reduce((a, s) => a + s.length, 0);
         let k = reduce ? total : 0;
         const step = () => {
-          ictx.clearRect(0, 0, ink.width, ink.height);
+          redrawInk();
           let left = k;
           for (const s of pts) {
             if (left <= 0) break;
-            drawStroke(s.slice(0, Math.min(left, s.length)), cell, color);
+            drawStroke(s.slice(0, Math.min(left, s.length)), color);
             left -= s.length;
           }
           if (k < total) { k += 2; anim = requestAnimationFrame(step); }

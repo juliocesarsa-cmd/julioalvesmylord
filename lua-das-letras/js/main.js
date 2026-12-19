@@ -1,7 +1,8 @@
-import { LETTERS, evaluateTrace, classify, MIRROR, FLIP, cleanStrokes } from './letters.js';
+import { LETTERS, getGlyph, evaluateTrace, classify, MIRROR, FLIP, cleanStrokes } from './letters.js';
+import { fractionStation } from './fractions.js';
 import { createPad } from './pad.js';
 import { heroine, faisca, creature, mapSVG, OUTFITS, CARDS } from './art.js';
-import { INTRO, STATIONS, ENDING, PRAISE, TIPS } from './content.js';
+import { INTRO, PRAISE, TIPS, WORLDS } from './content.js';
 import { state, loadState, connectCloud, save, reset, speak, stopSpeaking, startClock, today } from './services.js';
 
 const app = document.getElementById('app');
@@ -11,7 +12,9 @@ const S = () => state();
 const nm = (t) => t.replaceAll('{nome}', S().nick);
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-let pad = null;
+let pad = null, extraPads = [];
+let W = WORLDS[0];
+const STATIONS_OF = () => W.stations;
 let snooze = () => {};
 
 const ICON = {
@@ -21,7 +24,9 @@ const ICON = {
   moon: '<svg viewBox="0 0 24 24" width="28" height="28"><path d="M14 3a9 9 0 100 18 11 11 0 010-18z" fill="currentColor"/></svg>',
 };
 
-function setPad(p) { pad?.destroy(); pad = p; }
+function setPad(p) { pad?.destroy(); extraPads.forEach((x) => x.destroy()); extraPads = []; pad = p; }
+const addPad = (p) => extraPads.push(p);
+const backTo = () => (app.dataset.from === 'home' ? home() : map());
 function view(html, cls = '') {
   stopSpeaking();
   setPad(null);
@@ -49,7 +54,7 @@ function welcome() {
   </section>`, 'night');
   $('#nicks').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; s.nick = b.dataset.n; save(); welcome(); };
   $('#outfits').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; s.outfit = +b.dataset.i; save(); welcome(); };
-  $('#go').onclick = () => { s.started = true; save(); story(INTRO, map, 'Começar'); };
+  $('#go').onclick = () => { s.started = true; (s.seen ||= {}).lanternas = true; save(); W = WORLDS[0]; story(INTRO, map, 'Começar'); };
 }
 
 // ---------- história ----------
@@ -74,24 +79,28 @@ function story(lines, next, lastLabel = 'Continuar') {
 }
 
 // ---------- mapa ----------
-const doneIdx = () => STATIONS.map((st, i) => (S().stations[st.id]?.done ? i : -1)).filter((i) => i >= 0);
-const unlocked = (i) => i === 0 || S().stations[STATIONS[i - 1].id]?.done;
+const doneIn = (w) => w.stations.filter((st) => S().stations[st.id]?.done).length;
+const doneIdx = () => STATIONS_OF().map((st, i) => (S().stations[st.id]?.done ? i : -1)).filter((i) => i >= 0);
+const unlocked = (i) => i === 0 || S().stations[STATIONS_OF()[i - 1].id]?.done;
 
 function map() {
   const s = S();
+  app.dataset.from = 'map';
   const lit = doneIdx();
+  const STATIONS = STATIONS_OF();
   const nextI = STATIONS.findIndex((st) => !s.stations[st.id]?.done);
   view(`<header class="top">
-      <h2>Bairro das Lanternas</h2>
+      <button class="icon" id="home" aria-label="Escolher outra aventura">${ICON.back}</button>
+      <h2>${esc(W.name)}</h2>
       <div class="row">
         <button class="pill" id="album">${ICON.album}<span>Álbum ${s.cards.length}/${CARDS.length}</span></button>
         <button class="icon ghost" id="parents" aria-label="Área dos pais (segure)">${ICON.moon}</button>
       </div>
     </header>
-    <div class="map-wrap">${mapSVG(lit)}</div>
+    <div class="map-wrap">${mapSVG(lit, W.scene)}</div>
     <div class="map-foot">
       <div class="mini">${faisca(64)}</div>
-      <p id="say">${nextI >= 0 ? `${esc(s.nick)}, toque na lanterna ${nextI + 1}: ${esc(STATIONS[nextI].name)}.` : `Todas as lanternas brilham! Treine de novo para achar as cartas raras.`}</p>
+      <p id="say">${nextI >= 0 ? `${esc(s.nick)}, toque na lanterna ${nextI + 1}: ${esc(STATIONS[nextI].name)}.` : `Tudo aceso por aqui! Treine de novo para achar as cartas raras.`}</p>
     </div>`, 'night');
   app.querySelectorAll('.stop').forEach((g) => {
     if (+g.dataset.i === nextI) g.classList.add('next');
@@ -108,6 +117,37 @@ function map() {
     g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') open(); });
   });
   $('#album').onclick = album;
+  $('#home').onclick = home;
+  holdToOpen($('#parents'), parentsGate);
+}
+
+// ---------- escolha da aventura ----------
+function home() {
+  const s = S();
+  app.dataset.from = 'home';
+  view(`<header class="top">
+      <h2>Escolha a aventura</h2>
+      <div class="row">
+        <button class="pill" id="album">${ICON.album}<span>Álbum ${s.cards.length}/${CARDS.length}</span></button>
+        <button class="icon ghost" id="parents" aria-label="Área dos pais (segure)">${ICON.moon}</button>
+      </div>
+    </header>
+    <div class="worlds">${WORLDS.map((w, i) => {
+      const n = doneIn(w), cards = CARDS.filter((c) => c.world === w.id);
+      const got = cards.filter((c) => s.cards.includes(c.id)).length;
+      return `<button class="world" data-i="${i}">
+        <div class="world-art">${mapSVG(w.stations.map((_, k) => k).filter((k) => s.stations[w.stations[k].id]?.done), w.scene)}</div>
+        <div class="world-info"><span class="subj">${esc(w.subject)}</span><h3>${esc(w.name)}</h3>
+        <p>${n} de ${w.stations.length} lanternas · ${got} de ${cards.length} cartas</p></div></button>`;
+    }).join('')}</div>
+    <div class="map-foot"><div class="mini">${faisca(64)}</div><p id="say">${esc(s.nick)}, pra onde vamos hoje?</p></div>`, 'night');
+  app.querySelectorAll('.world').forEach((b) => (b.onclick = () => {
+    W = WORLDS[+b.dataset.i];
+    const seen = (s.seen ||= {});
+    if (!seen[W.id] && W.intro) { seen[W.id] = true; save(); story(W.intro, map, 'Vamos lá!'); }
+    else map();
+  }));
+  $('#album').onclick = album;
   holdToOpen($('#parents'), parentsGate);
 }
 
@@ -121,8 +161,13 @@ function holdToOpen(btn, fn) {
 
 // ---------- estação ----------
 function station(i) {
-  const st = STATIONS[i];
-  story([st.story], () => (st.type === 'trace' ? traceStation(i) : dictStation(i)), 'Vamos lá!');
+  const st = STATIONS_OF()[i];
+  const go = () => {
+    if (st.type === 'trace') return traceStation(i);
+    if (st.type === 'dict') return dictStation(i);
+    return fractionStation(fracCtx(), st, (avg) => finishStation(i, avg));
+  };
+  story([st.story], go, 'Vamos lá!');
 }
 
 function exerciseShell(st, total, extra = '') {
@@ -141,6 +186,27 @@ function exerciseShell(st, total, extra = '') {
     </footer>`, 'paper');
   $('#back').onclick = map;
 }
+function fracShell(st, total) {
+  view(`<header class="top light">
+      <button class="icon" id="back" aria-label="Voltar ao mapa">${ICON.back}</button>
+      <h2>${esc(st.name)}</h2>
+      <div class="lanterns" id="prog">${Array.from({ length: total }, () => '<i></i>').join('')}</div>
+    </header>
+    <div class="stage" id="stage"></div>
+    <div class="feedback" id="fb" aria-live="polite"></div>
+    <footer class="tools">
+      <button class="big soft" id="clear">Apagar</button>
+      <button class="big soft" id="help">Dica</button>
+      <button class="big primary" id="done">Pronto!</button>
+    </footer>`, 'paper');
+  $('#back').onclick = map;
+}
+const fracCtx = () => ({
+  $: (q) => $(q), speak, save, wait, pick, PRAISE, esc, addPad, stat,
+  shell: fracShell,
+  setProg: (k, cls) => setProg(k, cls),
+  feedback: (h, k) => feedback(h, k),
+});
 const setProg = (k, cls) => { const el = app.querySelectorAll('#prog i')[k]; if (el) el.className = cls; };
 function feedback(html, kind = '') {
   const fb = $('#fb'); if (!fb) return;
@@ -160,7 +226,7 @@ function sample(key, strokes) {
 }
 
 function traceStation(i) {
-  const st = STATIONS[i];
+  const st = STATIONS_OF()[i];
   const key = st.letter;
   const steps = ['guided', 'guided', 'faded', 'faded', 'free', 'free'];
   let k = 0, tries = 0, starSum = 0;
@@ -175,9 +241,9 @@ function traceStation(i) {
     $('#fb').className = 'feedback';
   };
   load();
-  speak(LETTERS[key].hint);
+  speak(getGlyph(key).hint);
   $('#clear').onclick = () => pad.clear();
-  $('#help').onclick = async () => { pad.clear(); speak(LETTERS[key].hint, { force: true }); await pad.demo(key); };
+  $('#help').onclick = async () => { pad.clear(); speak(getGlyph(key).hint, { force: true }); await pad.demo(key); };
   $('#done').onclick = async () => {
     const strokes = pad.strokes;
     const r = evaluateTrace(strokes, key, { free: steps[k] === 'free' });
@@ -221,7 +287,7 @@ function traceStation(i) {
 }
 
 function dictStation(i) {
-  const st = STATIONS[i];
+  const st = STATIONS_OF()[i];
   const words = st.words;
   let k = 0, tries = 0, okCount = 0;
   exerciseShell(st, words.length, `<div class="listen-row"><button class="big listen" id="hear">${ICON.ear}<span>Ouvir a palavra</span></button><p class="instr">Escreva a letra que falta no quadradinho.</p></div>`);
@@ -251,7 +317,7 @@ function dictStation(i) {
     const ans = words[k].w[words[k].i];
     stat(ans).help++;
     pad.clear();
-    speak(LETTERS[ans].hint, { force: true });
+    speak(getGlyph(ans).hint, { force: true });
     await pad.demo(ans);
   };
   $('#done').onclick = async () => {
@@ -304,18 +370,19 @@ function dictStation(i) {
 
 function finishStation(i, avg) {
   const s = S();
+  const STATIONS = STATIONS_OF();
   const st = STATIONS[i];
   const rec = (s.stations[st.id] ||= { done: false, plays: 0, best: 0 });
   const first = !rec.done;
   rec.done = true; rec.plays++; rec.best = Math.max(rec.best, Math.round(avg * 10) / 10);
   let card = null;
   if (!s.cards.includes(st.card)) card = st.card;
-  else card = CARDS.find((c) => c.rare && !s.cards.includes(c.id))?.id || null;
+  else card = CARDS.find((c) => c.world === W.id && c.rare && !s.cards.includes(c.id))?.id || null;
   if (card) s.cards.push(card);
   save();
   const lines = [st.done];
   const after = () => (card ? reward(card, after2) : after2());
-  const after2 = () => (first && doneIdx().length === STATIONS.length ? story([ENDING], map, 'Voltar ao mapa') : map());
+  const after2 = () => (first && doneIdx().length === STATIONS.length ? story([W.ending], map, 'Voltar ao mapa') : map());
   story(lines, after, card ? 'Ver a carta nova' : 'Voltar ao mapa');
 }
 
@@ -347,11 +414,11 @@ function album() {
       <h2>Álbum de cartas</h2><span class="count">${s.cards.length} de ${CARDS.length}</span>
     </header>
     <p class="album-note">As cartas raras aparecem quando você treina de novo uma lanterna que já acendeu.</p>
-    <div class="album">${CARDS.map((c) => s.cards.includes(c.id)
+    ${WORLDS.map((w) => `<h3 class="album-h">${esc(w.name)}</h3><div class="album">${CARDS.filter((c) => c.world === w.id).map((c) => s.cards.includes(c.id)
       ? `<button class="slot" data-id="${c.id}">${cardHTML(c)}</button>`
-      : `<div class="slot empty"><div class="card ghost"><div class="card-art">?</div><div class="card-name">${c.rare ? 'Carta rara' : '???'}</div></div></div>`).join('')}</div>
+      : `<div class="slot empty"><div class="card ghost"><div class="card-art">?</div><div class="card-name">${c.rare ? 'Carta rara' : '???'}</div></div></div>`).join('')}</div>`).join('')}
     <div class="modal" id="modal" hidden></div>`, 'night');
-  $('#back').onclick = map;
+  $('#back').onclick = backTo;
   app.querySelectorAll('.slot[data-id]').forEach((b) => (b.onclick = () => {
     const c = CARDS.find((x) => x.id === b.dataset.id);
     const m = $('#modal');
@@ -373,7 +440,7 @@ function parentsGate() {
     <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, 'OK'].map((k) => `<button class="key" data-k="${k}">${k}</button>`).join('')}</div>
     <button class="big soft" id="back">Voltar</button>
   </section>`, 'night');
-  $('#back').onclick = map;
+  $('#back').onclick = backTo;
   $('.keys').onclick = (e) => {
     const k = e.target.closest('button')?.dataset.k;
     if (k == null) return;
@@ -425,7 +492,7 @@ function parents() {
       <div class="figs">
         <div><b>${totalMin}</b><span>minutos de treino no total</span></div>
         <div><b>${daysCount}</b><span>dias com treino</span></div>
-        <div><b>${doneIdx().length}/${STATIONS.length}</b><span>lanternas acesas</span></div>
+        <div><b>${WORLDS.reduce((a, w) => a + doneIn(w), 0)}/${WORLDS.reduce((a, w) => a + w.stations.length, 0)}</b><span>lanternas acesas</span></div>
         <div><b>${s.cards.length}/${CARDS.length}</b><span>cartas</span></div>
       </div>
       <h3>Últimos 7 dias (minutos)</h3>
@@ -434,6 +501,23 @@ function parents() {
       <div class="scroll"><table>
         <thead><tr><th>Letra</th><th>Acertos</th><th>Espelhou</th><th>Trocou m/n</th><th>Pediu ajuda</th></tr></thead>
         <tbody>${rows}</tbody></table></div>
+      <h3>Frações</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Habilidade</th><th>Acertos</th><th>Pediu ajuda</th></tr></thead>
+        <tbody>${[['frac-pintar', 'Pintar a fração'], ['frac-escrever', 'Escrever a fração'], ['frac-comparar', 'Comparar frações']].map(([k, t]) => {
+          const st = s.stats[k];
+          if (!st?.tries) return `<tr><td>${t}</td><td colspan="2" class="muted">ainda não treinou</td></tr>`;
+          const pct = Math.round((st.ok / st.tries) * 100);
+          return `<tr><td>${t}</td><td><div class="bar"><span style="width:${pct}%"></span></div><b>${pct}%</b> <small>${st.ok} de ${st.tries}</small></td><td>${st.help}</td></tr>`;
+        }).join('')}</tbody></table></div>
+      ${(() => {
+        const ds = Object.keys(s.stats).filter((k) => k.startsWith('num-') && s.stats[k].tries).sort();
+        if (!ds.length) return '';
+        return `<h3>Números escritos nas frações</h3><div class="digits">${ds.map((k) => {
+          const st = s.stats[k];
+          return `<div><b>${k.slice(4)}</b><span>${st.ok}/${st.tries}</span>${st.mirror ? `<em>virou ${st.mirror}×</em>` : ''}</div>`;
+        }).join('')}</div>`;
+      })()}
       <p class="muted">"Espelhou" conta as vezes em que o app leu a letra virada (b↔d, p↔q) ou de cabeça pra baixo (b↔p). A leitura automática pode errar, então use como pista, não como nota.</p>
       <h3>Primeira escrita e mais recente</h3>
       <div class="samples">${keys.map((k) => `<div class="smp"><h4>${k}</h4><div class="pair"><div>${strokesSVG(s.samples[k]?.first)}<em>primeira</em></div><div>${strokesSVG(s.samples[k]?.last)}<em>mais recente</em></div></div></div>`).join('')}</div>
@@ -445,7 +529,7 @@ function parents() {
       </div>
       <div class="danger"><button class="big soft" id="reset">Recomeçar o progresso</button><span id="rs"></span></div>
     </section>`, 'paper');
-  $('#back').onclick = map;
+  $('#back').onclick = backTo;
   app.querySelectorAll('[data-nick]').forEach((b) => (b.onclick = () => { s.nick = b.dataset.nick; save(); parents(); }));
   app.querySelectorAll('[data-min]').forEach((b) => (b.onclick = () => { s.settings.sessionMin = +b.dataset.min; save(); parents(); }));
   app.querySelectorAll('[data-voice]').forEach((b) => (b.onclick = () => { s.settings.voice = b.dataset.voice === 'true'; save(); parents(); }));
@@ -476,9 +560,9 @@ function breakModal() {
 async function start(hot) {
   await loadState(hot);
   window.claude?.hot?.snapshot?.(() => ({ save: S() }));
-  S().started ? map() : welcome();
+  S().started ? home() : welcome();
   snooze = startClock(breakModal);
-  connectCloud(() => { if (!app.querySelector('.pad')) (S().started ? map() : welcome()); });
+  connectCloud(() => { if (!app.querySelector('.pad, .q')) (S().started ? home() : welcome()); });
 }
 const hot = window.claude?.hot;
 hot?.ready ? hot.ready(start) : start(hot?.data ?? {});

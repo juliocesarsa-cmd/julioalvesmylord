@@ -151,19 +151,115 @@ const C = {
     <path d="M96 110 Q100 114 104 110" stroke="#2b2140" stroke-width="2" fill="none"/>
     <ellipse cx="146" cy="166" rx="22" ry="10" fill="#bcaaa4"/>
     <g fill="#fff" stroke="#eee"><circle cx="140" cy="156" r="8"/><circle cx="154" cy="156" r="8"/><circle cx="147" cy="146" r="8"/></g>`,
+  mochi: () => `
+    <ellipse cx="100" cy="150" rx="60" ry="14" fill="#000" opacity=".08"/>
+    <path d="M44 140 Q40 84 100 80 Q160 84 156 140 Q156 156 100 156 Q44 156 44 140Z" fill="#fff" stroke="#f3c6d6" stroke-width="3"/>
+    <path d="M60 96 Q100 70 140 96 Q120 88 100 90 Q80 88 60 96Z" fill="#ffd6e4"/>
+    ${eyes(84, 116, 118, 5)}${blush(70, 130, 130)}
+    <path d="M94 132 Q100 138 106 132" stroke="#2b2140" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M100 78 Q96 60 108 52 Q112 68 100 78Z" fill="#7cc47f"/>`,
+  kappa: () => `
+    <ellipse cx="100" cy="146" rx="42" ry="34" fill="#7fcf8a"/>
+    <ellipse cx="100" cy="150" rx="26" ry="22" fill="#e9f7cf"/>
+    <circle cx="100" cy="92" r="42" fill="#8fd99a"/>
+    <ellipse cx="100" cy="56" rx="26" ry="8" fill="#cfefff" stroke="#6fb3d9" stroke-width="3"/>
+    <path d="M62 64 Q60 52 72 50 M138 64 Q140 52 128 50" stroke="#4e9a5c" stroke-width="5" fill="none" stroke-linecap="round"/>
+    ${eyes(84, 116, 92, 5)}${blush(72, 128, 106)}
+    <path d="M88 108 Q100 118 112 108 Q100 112 88 108Z" fill="#f5b041"/>
+    <ellipse cx="150" cy="150" rx="18" ry="10" fill="#2e86c1" opacity=".5"/>`,
+  baku: () => `
+    <ellipse cx="104" cy="132" rx="56" ry="38" fill="#b7a7e0"/>
+    <path d="M60 118 Q30 110 30 134 Q34 150 48 140" stroke="#b7a7e0" stroke-width="18" fill="none" stroke-linecap="round"/>
+    <circle cx="72" cy="104" r="32" fill="#c9bcef"/>
+    <ellipse cx="62" cy="80" rx="10" ry="14" fill="#a493d6"/>
+    ${eyes(66, 86, 102, 4)}
+    <g fill="#8f7cc7"><rect x="70" y="160" width="14" height="18" rx="6"/><rect x="128" y="160" width="14" height="18" rx="6"/></g>
+    <g fill="#fff3b0"><circle cx="150" cy="70" r="6"/><circle cx="168" cy="52" r="4"/><path d="M134 46 A8 8 0 1 0 134 62 A11 11 0 0 1 134 46Z"/></g>`,
+  shisa: () => `
+    <ellipse cx="100" cy="146" rx="44" ry="32" fill="#f0a35e"/>
+    <circle cx="100" cy="94" r="50" fill="#e07b39"/>
+    <g fill="#e07b39">${[0, 1, 2, 3, 4, 5, 6, 7].map((k) => `<circle cx="${100 + 52 * Math.cos(k * 0.785)}" cy="${94 + 52 * Math.sin(k * 0.785)}" r="14"/>`).join('')}</g>
+    <circle cx="100" cy="98" r="36" fill="#f7c58a"/>
+    ${eyes(86, 114, 92, 5)}
+    <ellipse cx="100" cy="106" rx="7" ry="5" fill="#2b2140"/>
+    <path d="M86 116 Q100 126 114 116" stroke="#2b2140" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <circle cx="100" cy="140" r="9" fill="#ffd54f" stroke="#e0a526" stroke-width="2"/>`,
+  daruma: () => `
+    <ellipse cx="100" cy="112" rx="58" ry="66" fill="#e53935"/>
+    <ellipse cx="100" cy="92" rx="36" ry="32" fill="#fff6ea"/>
+    <circle cx="86" cy="90" r="8" fill="#2b2140"/><circle cx="114" cy="90" r="8" fill="#fff" stroke="#2b2140" stroke-width="2.5"/>
+    <path d="M74 76 Q86 70 96 78 M104 78 Q114 70 126 76" stroke="#2b2140" stroke-width="3" fill="none"/>
+    <path d="M90 108 Q100 114 110 108" stroke="#2b2140" stroke-width="2.5" fill="none"/>
+    <path d="M70 140 Q100 156 130 140" stroke="#ffd54f" stroke-width="6" fill="none"/>`,
+  peixedoce: () => `
+    <path d="M36 104 Q90 44 150 96 Q96 156 36 104Z" fill="#d99a4e" stroke="#a9692a" stroke-width="3"/>
+    <path d="M150 96 L184 70 Q174 98 184 126Z" fill="#d99a4e" stroke="#a9692a" stroke-width="3"/>
+    <g stroke="#b77a35" stroke-width="3" fill="none"><path d="M86 84 Q94 96 86 108"/><path d="M102 80 Q110 96 102 112"/><path d="M118 82 Q126 96 118 110"/></g>
+    ${eyes(60, 60, 98, 5)}
+    <path d="M44 108 Q50 112 56 108" stroke="#7a3f12" stroke-width="2" fill="none"/>`,
+  sapo: () => `
+    <ellipse cx="100" cy="140" rx="54" ry="36" fill="#6cc070"/>
+    <circle cx="74" cy="90" r="20" fill="#6cc070"/><circle cx="126" cy="90" r="20" fill="#6cc070"/>
+    <circle cx="74" cy="88" r="12" fill="#fff"/><circle cx="126" cy="88" r="12" fill="#fff"/>
+    ${eyes(74, 126, 88, 5)}
+    <ellipse cx="100" cy="148" rx="30" ry="18" fill="#e8f6c8"/>
+    <path d="M78 120 Q100 134 122 120" stroke="#2b2140" stroke-width="3" fill="none" stroke-linecap="round"/>
+    ${blush(64, 136, 116)}
+    <path d="M100 98 L108 70 L120 80Z" fill="#e53935"/><circle cx="104" cy="66" r="6" fill="#ffd54f"/>`,
+  cervo: () => `
+    <ellipse cx="100" cy="150" rx="40" ry="26" fill="#c98b56"/>
+    <g fill="#fff3e0"><circle cx="88" cy="146" r="4"/><circle cx="108" cy="154" r="4"/><circle cx="116" cy="140" r="3"/></g>
+    <path d="M76 48 L70 24 M70 34 L58 28 M124 48 L130 24 M130 34 L142 28" stroke="#8d5a2b" stroke-width="5" stroke-linecap="round"/>
+    <ellipse cx="62" cy="76" rx="16" ry="9" fill="#c98b56" transform="rotate(-25 62 76)"/><ellipse cx="138" cy="76" rx="16" ry="9" fill="#c98b56" transform="rotate(25 138 76)"/>
+    <ellipse cx="100" cy="96" rx="34" ry="38" fill="#d9a06b"/>
+    <ellipse cx="100" cy="118" rx="18" ry="14" fill="#f5dcc0"/>
+    ${eyes(86, 114, 92, 5)}
+    <ellipse cx="100" cy="112" rx="6" ry="4" fill="#2b2140"/>`,
+  macaco: () => `
+    <ellipse cx="100" cy="150" rx="74" ry="22" fill="#9fd4ff" opacity=".8"/>
+    <g fill="#fff" opacity=".7"><path d="M60 110 Q56 96 64 86 M140 110 Q144 96 136 86" stroke="#fff" stroke-width="4" fill="none"/></g>
+    <circle cx="100" cy="112" r="44" fill="#b0a69e"/>
+    <circle cx="58" cy="108" r="12" fill="#e8a3a3"/><circle cx="142" cy="108" r="12" fill="#e8a3a3"/>
+    <ellipse cx="100" cy="118" rx="30" ry="28" fill="#f2a6a6"/>
+    ${eyes(88, 112, 112, 4.5)}
+    <path d="M92 130 Q100 136 108 130" stroke="#2b2140" stroke-width="2.5" fill="none"/>
+    <path d="M70 78 Q100 60 130 78 L126 86 Q100 74 74 86Z" fill="#fff"/>
+    <ellipse cx="100" cy="150" rx="74" ry="10" fill="#9fd4ff"/>`,
+  vagalume: () => `
+    <circle cx="100" cy="100" r="80" fill="#2b2a5e"/>
+    <g fill="#fff59d" opacity=".7"><circle cx="50" cy="60" r="3"/><circle cx="150" cy="54" r="3"/><circle cx="160" cy="140" r="3"/><circle cx="40" cy="140" r="2"/></g>
+    <circle cx="100" cy="132" r="28" fill="#fff59d" opacity=".5"/>
+    <ellipse cx="100" cy="132" rx="18" ry="20" fill="#ffee58"/>
+    <ellipse cx="100" cy="98" rx="22" ry="20" fill="#3e2c5a"/>
+    <g fill="#c9e7ff" opacity=".85"><ellipse cx="72" cy="96" rx="20" ry="12" transform="rotate(-20 72 96)"/><ellipse cx="128" cy="96" rx="20" ry="12" transform="rotate(20 128 96)"/></g>
+    <circle cx="100" cy="78" r="16" fill="#3e2c5a"/>
+    <g fill="#fff"><circle cx="94" cy="76" r="4"/><circle cx="106" cy="76" r="4"/></g>
+    <path d="M94 64 Q88 50 82 48 M106 64 Q112 50 118 48" stroke="#3e2c5a" stroke-width="3" fill="none"/>`
 };
 
+
 export const CARDS = [
-  { id: 'raposa', name: 'Raposa da Lua', rare: false, fact: 'Nas lendas japonesas, as raposas são espíritos mágicos que ganham mais caudas conforme ficam mais sábias.' },
-  { id: 'carpa', name: 'Carpa Dourada', rare: false, fact: 'Carpas coloridas nadam nos lagos dos jardins japoneses. Uma lenda antiga conta que a carpa que sobe a cachoeira vira dragão.' },
-  { id: 'kodama', name: 'Espírito da Floresta', rare: false, fact: 'No folclore japonês, existem espíritos que moram dentro das árvores antigas da floresta.' },
-  { id: 'tartaruga', name: 'Tartaruga do Lago', rare: false, fact: 'No Japão, a tartaruga é símbolo de vida longa.' },
-  { id: 'coruja', name: 'Coruja das Lanternas', rare: false, fact: 'Na nossa história, ela cuida das lanternas do festival durante a noite.' },
-  { id: 'gato', name: 'Gato da Sorte', rare: false, fact: 'No Japão, estátuas de gatinho acenando com a patinha ficam em lojas e restaurantes para trazer boa sorte.' },
-  { id: 'guaxinim', name: 'Guaxinim do Templo', rare: true, fact: 'Ele é inspirado num animal de verdade do Japão, parecido com um guaxinim. Nas lendas, adora pregar peças.' },
-  { id: 'dragao', name: 'Dragão das Nuvens', rare: true, fact: 'Nas lendas japonesas, os dragões moram na água e nas nuvens e trazem a chuva.' },
-  { id: 'grou', name: 'Grou da Neblina', rare: true, fact: 'No Japão, o grou é símbolo de vida longa, e muita gente dobra grous de papel em origami.' },
-  { id: 'coelho', name: 'Coelho da Lua', rare: true, fact: 'No Japão contam que, olhando a lua cheia, dá pra ver um coelho fazendo bolinhos de arroz.' },
+  { id: 'raposa', name: 'Raposa da Lua', world: 'lanternas', rare: false, fact: 'Nas lendas japonesas, as raposas são espíritos mágicos que ganham mais caudas conforme ficam mais sábias.' },
+  { id: 'carpa', name: 'Carpa Dourada', world: 'lanternas', rare: false, fact: 'Carpas coloridas nadam nos lagos dos jardins japoneses. Uma lenda antiga conta que a carpa que sobe a cachoeira vira dragão.' },
+  { id: 'kodama', name: 'Espírito da Floresta', world: 'lanternas', rare: false, fact: 'No folclore japonês, existem espíritos que moram dentro das árvores antigas da floresta.' },
+  { id: 'tartaruga', name: 'Tartaruga do Lago', world: 'lanternas', rare: false, fact: 'No Japão, a tartaruga é símbolo de vida longa.' },
+  { id: 'coruja', name: 'Coruja das Lanternas', world: 'lanternas', rare: false, fact: 'Na nossa história, ela cuida das lanternas do festival durante a noite.' },
+  { id: 'gato', name: 'Gato da Sorte', world: 'lanternas', rare: false, fact: 'No Japão, estátuas de gatinho acenando com a patinha ficam em lojas e restaurantes para trazer boa sorte.' },
+  { id: 'guaxinim', name: 'Guaxinim do Templo', world: 'lanternas', rare: true, fact: 'Ele é inspirado num animal de verdade do Japão, parecido com um guaxinim. Nas lendas, adora pregar peças.' },
+  { id: 'dragao', name: 'Dragão das Nuvens', world: 'lanternas', rare: true, fact: 'Nas lendas japonesas, os dragões moram na água e nas nuvens e trazem a chuva.' },
+  { id: 'grou', name: 'Grou da Neblina', world: 'lanternas', rare: true, fact: 'No Japão, o grou é símbolo de vida longa, e muita gente dobra grous de papel em origami.' },
+  { id: 'coelho', name: 'Coelho da Lua', world: 'lanternas', rare: true, fact: 'No Japão contam que, olhando a lua cheia, dá pra ver um coelho fazendo bolinhos de arroz.' },
+  { id: 'mochi', world: 'mercado', name: 'Bolinho da Sorte', rare: false, fact: 'No Japão, bolinhos de arroz macios são comidos em festas, principalmente no Ano-Novo.' },
+  { id: 'kappa', world: 'mercado', name: 'Duende do Riacho', rare: false, fact: 'Nas lendas japonesas, existe um duende dos rios com um pratinho de água no alto da cabeça.' },
+  { id: 'baku', world: 'mercado', name: 'Comedor de Pesadelos', rare: false, fact: 'Uma lenda antiga fala de uma criatura que come os pesadelos das pessoas enquanto elas dormem.' },
+  { id: 'shisa', world: 'mercado', name: 'Leãozinho Guardião', rare: false, fact: 'Em Okinawa, no sul do Japão, estátuas de leão-cachorro ficam nos telhados e portões para proteger as casas.' },
+  { id: 'daruma', world: 'mercado', name: 'Boneco da Persistência', rare: false, fact: 'No Japão, quem faz um pedido pinta um olho do boneco Daruma; quando o pedido se realiza, pinta o outro.' },
+  { id: 'peixedoce', world: 'mercado', name: 'Peixinho de Doce', rare: false, fact: 'No Japão existe um bolinho em forma de peixe, recheado com doce de feijão.' },
+  { id: 'sapo', world: 'mercado', name: 'Sapinho da Volta', rare: true, fact: 'Em japonês, a palavra sapo soa igual a voltar. Por isso, há amuletos de sapo para quem viaja voltar bem pra casa.' },
+  { id: 'cervo', world: 'mercado', name: 'Cervo do Parque', rare: true, fact: 'Na cidade de Nara, no Japão, os cervos andam soltos pelo parque e alguns até se curvam para os visitantes.' },
+  { id: 'macaco', world: 'mercado', name: 'Macaco das Águas Quentes', rare: true, fact: 'No inverno japonês, alguns macacos tomam banho em fontes de água quente no meio da neve.' },
+  { id: 'vagalume', world: 'mercado', name: 'Vaga-lume do Verão', rare: true, fact: 'No verão japonês, muitas famílias saem à noite para ver os vaga-lumes perto dos rios.' },
+
 ];
 
 export function creature(id, size = 140) {
@@ -176,7 +272,7 @@ export const STOPS = [
   [150, 600], [330, 500], [210, 360], [430, 270], [640, 360], [820, 220],
 ];
 
-export function mapSVG(lit = []) {
+export function mapSVG(lit = [], scene = 'lanternas') {
   const path = 'M150 600 C240 600 300 560 330 500 S220 420 210 360 S360 270 430 270 S600 330 640 360 S780 260 820 220';
   const lanterns = STOPS.map(([x, y], i) => {
     const on = lit.includes(i);
@@ -200,7 +296,7 @@ export function mapSVG(lit = []) {
     <g fill="#ffd6e4"><circle cx="-10" cy="-96" r="12"/><circle cx="24" cy="-100" r="10"/></g></g>`;
   return `<svg viewBox="0 0 1000 700" class="map" role="img" aria-label="Mapa do Bairro das Lanternas">
   <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1440"/><stop offset=".6" stop-color="#3d2a6e"/><stop offset="1" stop-color="#6b4a8f"/></linearGradient>
+    ${scene === 'mercado' ? '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a78"/><stop offset=".55" stop-color="#c2508a"/><stop offset="1" stop-color="#ffa36c"/></linearGradient>' : '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1440"/><stop offset=".6" stop-color="#3d2a6e"/><stop offset="1" stop-color="#6b4a8f"/></linearGradient>'}
     <radialGradient id="glow"><stop offset="0" stop-color="#ffe6a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
     <radialGradient id="moonglow"><stop offset=".4" stop-color="#fff6d0" stop-opacity=".5"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/></radialGradient>
   </defs>
@@ -208,7 +304,14 @@ export function mapSVG(lit = []) {
   ${stars}
   <circle cx="860" cy="90" r="110" fill="url(#moonglow)"/>
   <path d="M880 40 A55 55 0 1 0 880 150 A72 72 0 0 1 880 40Z" fill="#fff3c4"/>
-  <path d="M380 330 L560 120 Q575 108 590 120 L770 330Z" fill="#5a4a8a"/>
+${scene === 'mercado' ? `  <path d="M0 430 Q250 360 500 410 T1000 390 L1000 700 L0 700Z" fill="#5a2f6e"/>
+  ${[[10, 430, '#e53935'], [470, 545, '#1e88e5'], [690, 455, '#43a047'], [850, 570, '#8e24aa']].map(([x, y, c]) => `<g transform="translate(${x} ${y})">
+    <rect x="0" y="30" width="150" height="90" fill="#f5e1c8"/><rect x="20" y="60" width="110" height="34" fill="#c9a27a"/>
+    <path d="M-10 30 L160 30 L150 0 L0 0Z" fill="${c}"/>${[0, 1, 2, 3, 4].map((k) => `<path d="M${k * 32} 30 Q${k * 32 + 16} 46 ${k * 32 + 32} 30Z" fill="${k % 2 ? '#fff' : c}"/>`).join('')}
+    <circle cx="45" cy="56" r="10" fill="#fff" stroke="#f3c6d6" stroke-width="2"/><circle cx="75" cy="56" r="10" fill="#ffd6e4"/><circle cx="105" cy="56" r="10" fill="#c5e1a5"/></g>`).join('')}
+  <path d="M0 200 Q250 250 500 200 T1000 220" stroke="#2b2140" stroke-width="2" fill="none"/>
+  ${[40, 120, 200, 280, 360, 440, 520, 600, 680, 760, 840, 920].map((x, i) => `<path d="M${x} ${212 + Math.sin(i) * 10} l20 0 l-10 26Z" fill="${['#e53935', '#ffd54f', '#43a047', '#1e88e5'][i % 4]}"/>`).join('')}
+` : `  <path d="M380 330 L560 120 Q575 108 590 120 L770 330Z" fill="#5a4a8a"/>
   <path d="M520 168 L560 120 Q575 108 590 120 L630 168 Q610 160 596 176 Q580 158 566 176 Q548 158 520 168Z" fill="#f4f1ff"/>
   <path d="M0 420 Q250 330 500 400 T1000 380 L1000 700 L0 700Z" fill="#2e2457"/>
   <g transform="translate(60 330)" fill="#d84b5a"><rect x="0" y="0" width="150" height="16" rx="4"/><rect x="10" y="26" width="130" height="10"/><rect x="22" y="16" width="14" height="110"/><rect x="114" y="16" width="14" height="110"/></g>
@@ -218,6 +321,7 @@ export function mapSVG(lit = []) {
   ${tree(40, 520, 1.1)}${tree(560, 440, .8)}${tree(960, 560, 1.2)}${tree(740, 430, .7)}
   <path d="M0 250 Q250 290 500 240 T1000 260" stroke="#2b2140" stroke-width="2" fill="none"/>
   ${[60, 160, 260, 360, 460, 560, 660, 760, 860, 960].map((x, i) => `<circle cx="${x}" cy="${262 + Math.sin(i) * 14}" r="9" fill="${i % 2 ? '#ffb347' : '#ff7a8a'}"/>`).join('')}
+`}
   <path d="${path}" stroke="#fff3c4" stroke-opacity=".35" stroke-width="22" fill="none" stroke-linecap="round"/>
   <path d="${path}" stroke="#fff3c4" stroke-width="4" stroke-dasharray="2 18" fill="none" stroke-linecap="round"/>
   ${petals}
