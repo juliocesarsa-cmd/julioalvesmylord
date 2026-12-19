@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Lua das Letras</title>
+<meta name="claude:search" content="Jogo de treino de escrita à mão para iPad com Apple Pencil. A criança traça letras numa pauta colorida, completa palavras ditadas em voz alta e acende lanternas num mapa noturno de bairro japonês, ganhando cartas de criaturas para um álbum. Inclui área de acompanhamento para os responsáveis.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Fredoka:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--night:#1d1440;--night2:#2e2457;--paper:#fff8ef;--ink:#2b2140;--sakura:#e8578a;--sakura-d:#b83a68;--gold:#ffb347;--gold-l:#ffe7a3;--lav:#7a6aa8;--muted:#6d6489}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--night);color:var(--ink);font:18px/1.5 Fredoka,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#app{height:100dvh;display:flex;flex-direction:column;overflow-y:auto;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#app.night{background:radial-gradient(120% 80% at 80% 0%,#3d2a6e 0%,var(--night) 60%);color:#fff}
+#app.paper{background:var(--paper)}
+h1,h2,h3{margin:0;font-weight:600;line-height:1.1}
+h1{font-size:44px}h2{font-size:28px}h3{font-size:20px;margin:22px 0 10px}
+p{margin:0}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,.stop:focus-visible{outline:4px solid var(--gold);outline-offset:3px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.row.end{justify-content:flex-end}.row.center{justify-content:center}
+.big{min-height:60px;padding:0 28px;border-radius:30px;font-size:21px;font-weight:600}
+.primary{background:var(--sakura);color:#fff;box-shadow:0 5px 0 var(--sakura-d)}
+.primary:active{transform:translateY(3px);box-shadow:0 2px 0 var(--sakura-d)}
+.soft{background:#efe6ff;color:var(--ink);box-shadow:0 5px 0 #cfc0f0}
+.soft:active{transform:translateY(3px);box-shadow:0 2px 0 #cfc0f0}
+.icon{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:#efe6ff;color:var(--ink);flex:none}
+.icon.ghost{background:rgba(255,255,255,.12);color:var(--gold-l)}
+.icon.holding{box-shadow:0 0 0 6px rgba(255,231,163,.5);transition:box-shadow 2s}
+.pill{display:flex;gap:8px;align-items:center;min-height:58px;padding:0 20px;border-radius:29px;background:var(--gold);color:var(--ink);font-weight:600;box-shadow:0 4px 0 #d98a2b}
+.chip{min-height:52px;padding:0 22px;border-radius:26px;background:#efe6ff;color:var(--ink);font-weight:500;border:3px solid transparent}
+.chip.sel{border-color:var(--sakura);background:#fff}
+.panel{background:var(--paper);color:var(--ink);border-radius:28px;padding:28px}
+
+/* boas-vindas */
+.welcome{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:24px;align-items:center;max-width:1100px;margin:auto;padding:24px;width:100%}
+.welcome .panel p{color:var(--muted);margin-top:6px}
+.welcome #go{margin-top:28px;width:100%}
+.hero-art{display:grid;place-items:center}.hero-art svg{width:min(100%,360px);height:auto;filter:drop-shadow(0 0 40px rgba(255,214,107,.35))}
+.swatch{display:flex;gap:10px;align-items:center;min-height:52px;padding:0 18px 0 8px;border-radius:26px;background:#efe6ff;border:3px solid transparent;font-weight:500}
+.swatch span{width:36px;height:36px;border-radius:50%;background:var(--c)}
+.swatch.sel{border-color:var(--sakura);background:#fff}
+
+/* história */
+.story{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:10px;padding:24px;max-width:960px;margin:0 auto;width:100%}
+.story-art{display:flex;align-items:flex-end;gap:12px}
+.bubble{background:var(--paper);color:var(--ink);border-radius:28px;padding:28px 30px 18px;width:100%;position:relative}
+.bubble p{font-size:24px;line-height:1.45;margin-bottom:18px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:12px}.dots i{width:10px;height:10px;border-radius:50%;background:#e1d7f7}.dots i.on{background:var(--sakura)}
+
+/* mapa */
+.top{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 20px;flex:none}
+.top.light{background:#fff;border-bottom:2px solid #efe6ff}
+.top.light h2{flex:1;text-align:center}
+.top .count{color:var(--gold-l);font-weight:600}
+.map-wrap{flex:1;display:grid;place-items:center;padding:0 12px;min-height:0}
+.map{width:100%;height:100%;max-height:calc(100dvh - 200px);border-radius:24px}
+.stop{cursor:pointer}
+.stop .stopnum{fill:#fff;font:600 24px Fredoka,sans-serif}
+.stop.locked{opacity:.55}
+.stop.next>rect:nth-of-type(2){stroke:#fff;stroke-width:5}
+.stop.on>rect:nth-of-type(2){filter:drop-shadow(0 0 10px #ffd27a)}
+.map-foot{display:flex;align-items:center;gap:12px;padding:6px 20px 16px;flex:none}
+.map-foot p{background:var(--paper);color:var(--ink);border-radius:20px;padding:12px 18px;font-size:20px}
+.mini{flex:none}
+
+/* exercícios */
+.lanterns{display:flex;gap:8px}
+.lanterns i{width:22px;height:28px;border-radius:10px;background:#d7d0ea}
+.lanterns i.cur{background:#fff;outline:3px solid var(--gold)}
+.lanterns i.on{background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.lanterns i.half{background:#ffd9a3}
+.instr{text-align:center;font-size:21px;padding:10px 16px 0;color:var(--muted)}
+.listen-row{display:flex;align-items:center;justify-content:center;gap:18px;padding:14px 16px 0;flex-wrap:wrap}
+.listen{display:flex;align-items:center;gap:10px;background:var(--gold);color:var(--ink);box-shadow:0 5px 0 #d98a2b}
+.listen-row .instr{padding:0}
+.pad{flex:1;position:relative;margin:12px 16px;border-radius:24px;overflow:hidden;min-height:280px;box-shadow:inset 0 0 0 3px #efe6ff;background:#fff}
+.pad canvas{position:absolute;inset:0;touch-action:none}
+.feedback{min-height:64px;display:flex;align-items:center;justify-content:center;gap:12px;padding:0 20px;font-size:22px;text-align:center;flex-wrap:wrap;opacity:0;transition:opacity .4s}
+.feedback.show{opacity:1}
+.feedback b{font-weight:600}.feedback.good b{color:#2e8b57}.feedback.soft b{color:var(--sakura-d)}
+.feedback .word{font-family:Andika,sans-serif;font-size:28px;color:var(--ink)}
+.moons{display:inline-flex;gap:6px}.moons i{width:26px;height:26px;border-radius:50%;background:#e6e0f4;box-shadow:inset -8px -2px 0 #fff}.moons i.on{background:var(--gold)}
+.tools{display:flex;gap:14px;justify-content:center;padding:6px 16px 18px;flex:none;flex-wrap:wrap}
+
+/* cartas */
+.reward{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px}
+.reveal{animation:rise .9s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(30px) scale(.9)}to{opacity:1;transform:none}}
+.card{width:180px;background:linear-gradient(#fff,#fdf0ff);border-radius:20px;padding:12px;color:var(--ink);text-align:center;box-shadow:0 0 0 4px #e9dcff,0 10px 24px rgba(0,0,0,.25);position:relative}
+.card.rare{background:linear-gradient(#fffbe8,#ffeec2);box-shadow:0 0 0 4px var(--gold),0 10px 24px rgba(0,0,0,.25)}
+.card.big{width:min(340px,86vw);padding:20px}
+.card-art{display:grid;place-items:center;background:radial-gradient(#e8ecff,#c9d2ff);border-radius:14px;aspect-ratio:1}
+.card.rare .card-art{background:radial-gradient(#fff6d0,#ffd27a)}
+.card-art svg{width:90%;height:auto}
+.card-name{font-weight:600;margin-top:8px;font-size:18px}
+.card.big .card-name{font-size:24px}
+.tag{position:absolute;top:18px;right:18px;background:var(--gold);border-radius:12px;padding:2px 10px;font-size:14px;font-weight:600}
+.fact{margin-top:10px;font-size:18px;line-height:1.4;color:var(--muted)}
+.album-note{padding:0 20px;color:#d9d0f5}
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:18px;padding:18px 20px 40px;justify-items:center}
+.slot{background:none;padding:0}
+.card.ghost{background:rgba(255,255,255,.08);box-shadow:0 0 0 3px rgba(255,255,255,.18);color:#cfc6ec}
+.card.ghost .card-art{background:rgba(255,255,255,.06);font-size:48px;color:#8f84b0}
+.modal{position:fixed;inset:0;background:rgba(20,12,45,.7);display:grid;place-items:center;padding:20px;z-index:5}
+.modal[hidden]{display:none}
+.modal-box{background:var(--paper);color:var(--ink);border-radius:28px;padding:26px;max-width:560px;display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;font-size:22px}
+
+/* responsáveis */
+.gate{max-width:420px;margin:auto;text-align:center;display:flex;flex-direction:column;gap:14px}
+.gate p{font-size:26px}
+.typed{font-size:40px;font-weight:600;min-height:56px;border-bottom:3px solid #efe6ff}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.key{min-height:64px;border-radius:18px;background:#efe6ff;font-size:26px;font-weight:600}
+.parents{padding:8px 24px 48px;max-width:1000px;width:100%;margin:0 auto}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.figs div{background:#fff;border-radius:18px;padding:14px 16px;box-shadow:0 0 0 2px #efe6ff}
+.figs b{display:block;font-size:34px;color:var(--sakura-d)}.figs span{font-size:15px;color:var(--muted)}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;align-items:end}
+.week>div{text-align:center;font-size:14px;color:var(--muted)}
+.week .col{height:110px;display:flex;align-items:flex-end;background:#f3eefc;border-radius:10px;overflow:hidden}
+.week .col span{width:100%;background:var(--lav);border-radius:10px 10px 0 0}
+.week b{display:block;color:var(--ink);font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:16px;background:#fff;border-radius:16px;overflow:hidden}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid #f0ebf8}th{font-weight:500;color:var(--muted);font-size:14px}
+td.lt{font:700 28px Andika,sans-serif;width:60px}
+.bar{display:inline-block;width:120px;height:12px;border-radius:6px;background:#f0ebf8;vertical-align:middle;margin-right:8px;overflow:hidden}.bar span{display:block;height:100%;background:var(--sakura)}
+.muted{color:var(--muted);font-size:15px;margin-top:8px}
+.scroll{overflow-x:auto}
+.samples{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.smp{background:#fff;border-radius:18px;padding:12px;box-shadow:0 0 0 2px #efe6ff}
+.smp h4{margin:0 0 6px;font:700 24px Andika,sans-serif}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
+.pair em{display:block;font-style:normal;font-size:14px;color:var(--muted)}
+.sample{width:100%;height:120px;border-radius:10px}
+.pair small{display:block;font-size:13px;color:var(--muted)}
+.nosample{height:120px;display:grid;place-items:center;font-size:14px;color:var(--muted);background:#f7f4fc;border-radius:10px}
+.settings{display:flex;flex-direction:column;gap:14px}
+.settings label{display:flex;flex-direction:column;gap:6px;font-weight:500}
+.danger{margin-top:28px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:15px}
+
+@media (max-width:760px){
+  .welcome{grid-template-columns:1fr}.hero-art svg{width:180px}
+  h1{font-size:34px}h2{font-size:22px}
+  .figs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .big{font-size:18px;padding:0 18px}
+  .bubble p{font-size:20px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app" class="night"><p style="margin:auto;font-size:22px">Acendendo as lanternas…</p></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

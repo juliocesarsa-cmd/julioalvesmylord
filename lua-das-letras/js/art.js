@@ -1,0 +1,223 @@
+// Ilustrações originais em SVG: heroína, mascote, criaturas das cartas e mapa.
+// Inspiradas no folclore japonês, sem personagens de nenhuma marca.
+
+export const OUTFITS = [
+  { name: 'Rosa sakura', main: '#f48fb1', dark: '#c2185b', light: '#fde2ec' },
+  { name: 'Lilás do luar', main: '#b39ddb', dark: '#6a4fb3', light: '#ede7f6' },
+  { name: 'Azul da noite', main: '#81c4ef', dark: '#2a6fb0', light: '#e1f2fc' },
+];
+
+const eyes = (x1, x2, y, r = 5) =>
+  `<g fill="#2b2140"><ellipse cx="${x1}" cy="${y}" rx="${r}" ry="${r * 1.25}"/><ellipse cx="${x2}" cy="${y}" rx="${r}" ry="${r * 1.25}"/></g>` +
+  `<g fill="#fff"><circle cx="${x1 + r * 0.35}" cy="${y - r * 0.45}" r="${r * 0.38}"/><circle cx="${x2 + r * 0.35}" cy="${y - r * 0.45}" r="${r * 0.38}"/></g>`;
+const blush = (x1, x2, y) => `<g fill="#ff8fab" opacity=".55"><ellipse cx="${x1}" cy="${y}" rx="7" ry="4"/><ellipse cx="${x2}" cy="${y}" rx="7" ry="4"/></g>`;
+
+// Heroína: guardiã com broche de lua crescente, capa de estrelas e rabo de cavalo lateral.
+export function heroine(o = OUTFITS[0], size = 160) {
+  return `<svg viewBox="0 0 200 240" width="${size}" height="${size * 1.2}" role="img" aria-label="Guardiã da Lua Crescente">
+  <path d="M60 120 Q40 200 30 228 L170 228 Q160 200 140 120Z" fill="${o.dark}" opacity=".9"/>
+  <g fill="#ffe9a8"><circle cx="52" cy="200" r="3"/><circle cx="150" cy="190" r="2.5"/><circle cx="70" cy="170" r="2"/><circle cx="140" cy="214" r="2"/></g>
+  <path d="M70 130 Q100 122 130 130 L148 220 Q100 232 52 220Z" fill="${o.main}"/>
+  <path d="M52 220 Q100 232 148 220 L152 228 Q100 240 48 228Z" fill="${o.light}"/>
+  <path d="M80 132 L100 150 L120 132 Q100 126 80 132Z" fill="${o.light}"/>
+  <circle cx="100" cy="152" r="9" fill="#ffd66b" stroke="#e0a526" stroke-width="2"/>
+  <path d="M101 145 A7 7 0 1 0 101 159 A9 9 0 0 1 101 145Z" fill="#fff6d0"/>
+  <rect x="84" y="220" width="10" height="16" rx="4" fill="#ffe0c7"/><rect x="106" y="220" width="10" height="16" rx="4" fill="#ffe0c7"/>
+  <path d="M150 70 Q190 90 176 150 Q170 120 152 108Z" fill="#3b2b55"/>
+  <circle cx="100" cy="82" r="48" fill="#3b2b55"/>
+  <ellipse cx="100" cy="92" rx="38" ry="36" fill="#ffe0c7"/>
+  <path d="M58 86 Q62 40 100 36 Q140 38 144 84 Q128 60 104 58 Q86 72 60 88Z" fill="#3b2b55"/>
+  <path d="M146 60 A10 10 0 1 0 146 80 A13 13 0 0 1 146 60Z" fill="#ffd66b"/>
+  ${eyes(85, 115, 96, 6)}${blush(74, 126, 110)}
+  <path d="M94 114 Q100 119 106 114" stroke="#b2496b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M60 140 Q50 170 58 190" stroke="${o.main}" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <path d="M140 140 Q152 160 160 150" stroke="${o.main}" stroke-width="12" stroke-linecap="round" fill="none"/>
+  <circle cx="58" cy="192" r="7" fill="#ffe0c7"/><circle cx="162" cy="148" r="7" fill="#ffe0c7"/>
+</svg>`;
+}
+
+// Faísca: raposinha mascote com a cauda que brilha como lanterna.
+export function faisca(size = 120) {
+  return `<svg viewBox="0 0 200 200" width="${size}" height="${size}" role="img" aria-label="Faísca, a raposinha">
+  <defs><radialGradient id="fg" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3b0"/><stop offset="1" stop-color="#ffb74d" stop-opacity="0"/></radialGradient></defs>
+  <circle cx="160" cy="120" r="40" fill="url(#fg)"/>
+  <path d="M120 150 Q170 160 168 110 Q180 130 175 150 Q160 178 120 168Z" fill="#ff9e40"/>
+  <path d="M166 112 Q176 126 172 146 Q162 130 166 112Z" fill="#fff6d6"/>
+  <ellipse cx="100" cy="148" rx="36" ry="30" fill="#ff9e40"/>
+  <ellipse cx="100" cy="156" rx="20" ry="18" fill="#fff6e6"/>
+  <path d="M60 70 L70 30 L92 62Z M140 70 L130 30 L108 62Z" fill="#ff9e40"/>
+  <path d="M66 62 L72 40 L84 60Z M134 62 L128 40 L116 60Z" fill="#ffd1dc"/>
+  <ellipse cx="100" cy="92" rx="44" ry="38" fill="#ff9e40"/>
+  <ellipse cx="100" cy="112" rx="20" ry="13" fill="#fff6e6"/>
+  ${eyes(84, 116, 92, 5)}${blush(72, 128, 106)}
+  <ellipse cx="100" cy="108" rx="5" ry="3.5" fill="#2b2140"/>
+  <path d="M100 58 A9 9 0 1 0 100 76 A12 12 0 0 1 100 58Z" fill="#fff3b0"/>
+</svg>`;
+}
+
+// ---------- criaturas das cartas ----------
+const C = {
+  raposa: () => `
+    <path d="M130 140 Q175 120 170 70 Q188 110 172 140 Q156 166 128 160Z" fill="#fff" stroke="#c9b8ff" stroke-width="3"/>
+    <path d="M140 140 Q180 140 186 100 Q192 140 168 156Z" fill="#fff" stroke="#c9b8ff" stroke-width="3"/>
+    <ellipse cx="100" cy="140" rx="34" ry="30" fill="#fff" stroke="#c9b8ff" stroke-width="3"/>
+    <path d="M62 66 L70 26 L92 58Z M138 66 L130 26 L108 58Z" fill="#f7f5ff"/>
+    <path d="M68 58 L73 38 L84 56Z M132 58 L127 38 L116 56Z" fill="#c9b8ff"/>
+    <ellipse cx="100" cy="86" rx="42" ry="36" fill="#fff" stroke="#c9b8ff" stroke-width="3"/>
+    ${eyes(84, 116, 86, 5)}${blush(72, 128, 100)}
+    <ellipse cx="100" cy="102" rx="4.5" ry="3" fill="#2b2140"/>
+    <path d="M78 64 Q86 58 92 66 M108 66 Q114 58 122 64" stroke="#e05286" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M104 40 A10 10 0 1 0 104 60 A13 13 0 0 1 104 40Z" fill="#ffd66b"/>`,
+  carpa: () => `
+    <path d="M40 110 Q100 50 150 100 Q100 150 40 110Z" fill="#fff4ea"/>
+    <path d="M150 100 L186 76 Q176 100 186 126Z" fill="#ff7043"/>
+    <path d="M70 84 Q90 76 104 88 Q92 100 70 96Z" fill="#ff7043"/><path d="M110 112 Q124 104 136 112 Q126 124 110 120Z" fill="#ff7043"/>
+    <path d="M92 124 Q100 140 116 136" stroke="#ff7043" stroke-width="8" fill="none" stroke-linecap="round"/>
+    ${eyes(62, 62, 100, 5)}
+    <path d="M44 112 Q52 116 56 112" stroke="#b2496b" stroke-width="2" fill="none"/>
+    <g fill="#9fd4ff" opacity=".7"><circle cx="40" cy="70" r="6"/><circle cx="30" cy="52" r="4"/><circle cx="160" cy="150" r="5"/></g>`,
+  kodama: () => `
+    <path d="M60 170 Q56 100 80 70 Q100 50 120 70 Q144 100 140 170Z" fill="#f2f7ee"/>
+    <circle cx="86" cy="106" r="7" fill="#2b2140"/><circle cx="114" cy="106" r="7" fill="#2b2140"/>
+    <ellipse cx="100" cy="132" rx="5" ry="7" fill="#2b2140"/>
+    <path d="M100 52 Q96 34 110 26 Q112 44 100 52Z" fill="#7cc47f"/>
+    <g fill="#c8f0c0" opacity=".8"><circle cx="40" cy="60" r="4"/><circle cx="160" cy="70" r="5"/><circle cx="150" cy="40" r="3"/><circle cx="36" cy="120" r="3"/></g>`,
+  tartaruga: () => `
+    <ellipse cx="100" cy="122" rx="62" ry="40" fill="#5bbf9f"/>
+    <path d="M56 112 Q100 62 144 112Z" fill="#3e9e80"/>
+    <g fill="#ffc1d6"><circle cx="100" cy="96" r="9"/><circle cx="84" cy="104" r="6"/><circle cx="116" cy="104" r="6"/></g><circle cx="100" cy="96" r="3.5" fill="#ff7fa6"/>
+    <circle cx="160" cy="112" r="22" fill="#a7e3c8"/>${eyes(154, 168, 108, 3.5)}
+    <path d="M156 120 Q161 124 166 120" stroke="#2b2140" stroke-width="2" fill="none"/>
+    <g fill="#a7e3c8"><ellipse cx="62" cy="152" rx="14" ry="9"/><ellipse cx="136" cy="156" rx="14" ry="9"/></g>`,
+  coruja: () => `
+    <ellipse cx="100" cy="118" rx="52" ry="58" fill="#8d6e9e"/>
+    <ellipse cx="100" cy="134" rx="32" ry="36" fill="#e9dcf2"/>
+    <path d="M52 78 L60 48 L80 70Z M148 78 L140 48 L120 70Z" fill="#8d6e9e"/>
+    <circle cx="80" cy="92" r="18" fill="#fff"/><circle cx="120" cy="92" r="18" fill="#fff"/>
+    ${eyes(80, 120, 92, 8)}
+    <path d="M94 108 L100 118 L106 108Z" fill="#ffb74d"/>
+    <rect x="146" y="126" width="26" height="36" rx="10" fill="#ff8a65"/><rect x="152" y="120" width="14" height="6" fill="#5d4037"/>
+    <rect x="150" y="136" width="18" height="14" rx="5" fill="#ffe082"/>`,
+  gato: () => `
+    <rect x="58" y="110" width="84" height="66" rx="30" fill="#fffaf2"/>
+    <path d="M58 70 L64 36 L86 58Z M142 70 L136 36 L114 58Z" fill="#fffaf2"/>
+    <path d="M64 60 L68 44 L80 58Z" fill="#ffb3c6"/>
+    <circle cx="100" cy="84" r="44" fill="#fffaf2"/>
+    <path d="M118 52 Q136 44 140 60 Q128 58 118 52Z" fill="#ffa94d"/><path d="M66 100 Q60 86 70 80 Q76 92 66 100Z" fill="#555"/>
+    ${eyes(84, 116, 84, 5)}${blush(72, 128, 98)}
+    <path d="M94 98 Q100 104 106 98" stroke="#2b2140" stroke-width="2.5" fill="none"/>
+    <path d="M142 120 Q166 106 160 70" stroke="#fffaf2" stroke-width="20" stroke-linecap="round" fill="none"/>
+    <circle cx="160" cy="66" r="13" fill="#fffaf2" stroke="#e8d9c4" stroke-width="2"/>
+    <path d="M70 128 Q100 140 130 128" stroke="#e53935" stroke-width="7" fill="none"/>
+    <circle cx="100" cy="140" r="8" fill="#ffd54f" stroke="#e0a526" stroke-width="2"/>
+    <ellipse cx="100" cy="164" rx="22" ry="12" fill="#ffd54f"/>`,
+  guaxinim: () => `
+    <ellipse cx="100" cy="140" rx="46" ry="38" fill="#a1887f"/>
+    <ellipse cx="100" cy="148" rx="28" ry="24" fill="#efe1d6"/>
+    <circle cx="66" cy="58" r="14" fill="#795548"/><circle cx="134" cy="58" r="14" fill="#795548"/>
+    <circle cx="100" cy="88" r="44" fill="#a1887f"/>
+    <path d="M62 94 Q80 76 96 92 Q80 108 62 94Z M138 94 Q120 76 104 92 Q120 108 138 94Z" fill="#5d4037"/>
+    ${eyes(82, 118, 92, 4.5)}
+    <ellipse cx="100" cy="108" rx="5" ry="3.5" fill="#2b2140"/>
+    <path d="M100 44 Q86 28 96 16 Q114 22 100 44Z" fill="#7cc47f"/><path d="M100 44 L97 20" stroke="#4e8f52" stroke-width="2"/>`,
+  dragao: () => `
+    <path d="M30 140 Q60 90 100 120 Q140 150 170 100" stroke="#7fd3e6" stroke-width="30" stroke-linecap="round" fill="none"/>
+    <path d="M30 140 Q60 90 100 120 Q140 150 170 100" stroke="#d6f4fa" stroke-width="10" stroke-linecap="round" fill="none" stroke-dasharray="2 14"/>
+    <circle cx="164" cy="84" r="26" fill="#7fd3e6"/>
+    <path d="M150 62 Q144 40 156 34 M176 62 Q184 42 176 32" stroke="#ffd66b" stroke-width="5" stroke-linecap="round" fill="none"/>
+    ${eyes(156, 174, 82, 4)}
+    <path d="M186 92 Q196 96 192 106" stroke="#7fd3e6" stroke-width="4" fill="none"/>
+    <g fill="#fff"><ellipse cx="50" cy="60" rx="26" ry="12"/><ellipse cx="70" cy="54" rx="18" ry="12"/><ellipse cx="120" cy="176" rx="30" ry="10"/></g>`,
+  grou: () => `
+    <path d="M60 120 Q100 70 150 110 Q110 150 60 120Z" fill="#fff"/>
+    <path d="M70 110 Q30 80 20 40 Q60 70 100 96Z" fill="#f2f2f2"/>
+    <path d="M60 118 L30 130 L50 112Z" fill="#2b2140"/>
+    <path d="M140 108 Q150 70 140 50" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <circle cx="140" cy="46" r="12" fill="#fff"/><circle cx="140" cy="38" r="5" fill="#e53935"/>
+    <circle cx="144" cy="46" r="2.5" fill="#2b2140"/>
+    <path d="M150 48 L170 52 L150 52Z" fill="#ffb74d"/>
+    <path d="M98 136 L94 178 M108 136 L112 178" stroke="#2b2140" stroke-width="3"/>
+    <g fill="#e3f2fd" opacity=".8"><ellipse cx="60" cy="170" rx="40" ry="8"/><ellipse cx="150" cy="160" rx="30" ry="6"/></g>`,
+  coelho: () => `
+    <circle cx="100" cy="100" r="80" fill="#fff6c7" opacity=".6"/>
+    <path d="M80 70 Q70 20 86 18 Q98 30 92 72Z M120 70 Q130 20 114 18 Q102 30 108 72Z" fill="#fff"/>
+    <path d="M84 64 Q78 34 86 28 Q92 40 90 64Z M116 64 Q122 34 114 28 Q108 40 110 64Z" fill="#ffc1d6"/>
+    <ellipse cx="100" cy="146" rx="40" ry="32" fill="#fff"/>
+    <circle cx="100" cy="98" r="36" fill="#fff"/>
+    ${eyes(86, 114, 98, 4.5)}${blush(76, 124, 110)}
+    <path d="M96 110 Q100 114 104 110" stroke="#2b2140" stroke-width="2" fill="none"/>
+    <ellipse cx="146" cy="166" rx="22" ry="10" fill="#bcaaa4"/>
+    <g fill="#fff" stroke="#eee"><circle cx="140" cy="156" r="8"/><circle cx="154" cy="156" r="8"/><circle cx="147" cy="146" r="8"/></g>`,
+};
+
+export const CARDS = [
+  { id: 'raposa', name: 'Raposa da Lua', rare: false, fact: 'Nas lendas japonesas, as raposas são espíritos mágicos que ganham mais caudas conforme ficam mais sábias.' },
+  { id: 'carpa', name: 'Carpa Dourada', rare: false, fact: 'Carpas coloridas nadam nos lagos dos jardins japoneses. Uma lenda antiga conta que a carpa que sobe a cachoeira vira dragão.' },
+  { id: 'kodama', name: 'Espírito da Floresta', rare: false, fact: 'No folclore japonês, existem espíritos que moram dentro das árvores antigas da floresta.' },
+  { id: 'tartaruga', name: 'Tartaruga do Lago', rare: false, fact: 'No Japão, a tartaruga é símbolo de vida longa.' },
+  { id: 'coruja', name: 'Coruja das Lanternas', rare: false, fact: 'Na nossa história, ela cuida das lanternas do festival durante a noite.' },
+  { id: 'gato', name: 'Gato da Sorte', rare: false, fact: 'No Japão, estátuas de gatinho acenando com a patinha ficam em lojas e restaurantes para trazer boa sorte.' },
+  { id: 'guaxinim', name: 'Guaxinim do Templo', rare: true, fact: 'Ele é inspirado num animal de verdade do Japão, parecido com um guaxinim. Nas lendas, adora pregar peças.' },
+  { id: 'dragao', name: 'Dragão das Nuvens', rare: true, fact: 'Nas lendas japonesas, os dragões moram na água e nas nuvens e trazem a chuva.' },
+  { id: 'grou', name: 'Grou da Neblina', rare: true, fact: 'No Japão, o grou é símbolo de vida longa, e muita gente dobra grous de papel em origami.' },
+  { id: 'coelho', name: 'Coelho da Lua', rare: true, fact: 'No Japão contam que, olhando a lua cheia, dá pra ver um coelho fazendo bolinhos de arroz.' },
+];
+
+export function creature(id, size = 140) {
+  return `<svg viewBox="0 0 200 200" width="${size}" height="${size}" role="img" aria-hidden="true">${C[id]()}</svg>`;
+}
+
+// ---------- mapa ----------
+// Posições das estações em coordenadas do viewBox 1000x700.
+export const STOPS = [
+  [150, 600], [330, 500], [210, 360], [430, 270], [640, 360], [820, 220],
+];
+
+export function mapSVG(lit = []) {
+  const path = 'M150 600 C240 600 300 560 330 500 S220 420 210 360 S360 270 430 270 S600 330 640 360 S780 260 820 220';
+  const lanterns = STOPS.map(([x, y], i) => {
+    const on = lit.includes(i);
+    return `<g class="stop${on ? ' on' : ''}" data-i="${i}" transform="translate(${x} ${y})" tabindex="0" role="button">
+      ${on ? '<circle r="56" fill="url(#glow)"/>' : ''}
+      <line x1="0" y1="-62" x2="0" y2="-44" stroke="#2b2140" stroke-width="3"/>
+      <rect x="-26" y="-46" width="52" height="8" rx="3" fill="#3b2b55"/>
+      <rect x="-30" y="-38" width="60" height="62" rx="24" fill="${on ? '#ffb347' : '#6f6390'}" stroke="${on ? '#ffe7a3' : '#8f84b0'}" stroke-width="3"/>
+      <path d="M-28 -18 H28 M-30 4 H30" stroke="${on ? '#e07b2a' : '#5b507c'}" stroke-width="3"/>
+      <rect x="-26" y="24" width="52" height="8" rx="3" fill="#3b2b55"/>
+      <text y="60" text-anchor="middle" class="stopnum">${i + 1}</text>
+    </g>`;
+  }).join('');
+  const petals = Array.from({ length: 22 }, (_, i) => {
+    const x = (i * 137) % 1000, y = (i * 263) % 640 + 30;
+    return `<ellipse cx="${x}" cy="${y}" rx="5" ry="3" fill="#ffc1d6" opacity=".7" transform="rotate(${i * 40} ${x} ${y})"/>`;
+  }).join('');
+  const stars = Array.from({ length: 40 }, (_, i) => `<circle cx="${(i * 211) % 1000}" cy="${(i * 97) % 260}" r="${1 + (i % 3)}" fill="#fff" opacity="${0.4 + (i % 5) / 10}"/>`).join('');
+  const tree = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 Q-4 -40 6 -70" stroke="#5b3a4a" stroke-width="10" fill="none"/>
+    <g fill="#ffb7cf"><circle cx="-20" cy="-80" r="30"/><circle cx="20" cy="-90" r="32"/><circle cx="0" cy="-110" r="28"/><circle cx="36" cy="-66" r="20"/></g>
+    <g fill="#ffd6e4"><circle cx="-10" cy="-96" r="12"/><circle cx="24" cy="-100" r="10"/></g></g>`;
+  return `<svg viewBox="0 0 1000 700" class="map" role="img" aria-label="Mapa do Bairro das Lanternas">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1440"/><stop offset=".6" stop-color="#3d2a6e"/><stop offset="1" stop-color="#6b4a8f"/></linearGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffe6a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
+    <radialGradient id="moonglow"><stop offset=".4" stop-color="#fff6d0" stop-opacity=".5"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1000" height="700" fill="url(#sky)"/>
+  ${stars}
+  <circle cx="860" cy="90" r="110" fill="url(#moonglow)"/>
+  <path d="M880 40 A55 55 0 1 0 880 150 A72 72 0 0 1 880 40Z" fill="#fff3c4"/>
+  <path d="M380 330 L560 120 Q575 108 590 120 L770 330Z" fill="#5a4a8a"/>
+  <path d="M520 168 L560 120 Q575 108 590 120 L630 168 Q610 160 596 176 Q580 158 566 176 Q548 158 520 168Z" fill="#f4f1ff"/>
+  <path d="M0 420 Q250 330 500 400 T1000 380 L1000 700 L0 700Z" fill="#2e2457"/>
+  <g transform="translate(60 330)" fill="#d84b5a"><rect x="0" y="0" width="150" height="16" rx="4"/><rect x="10" y="26" width="130" height="10"/><rect x="22" y="16" width="14" height="110"/><rect x="114" y="16" width="14" height="110"/></g>
+  <g transform="translate(880 300)"><path d="M-50 0 H50 L40 -20 H-40Z M-40 -24 H40 L30 -44 H-30Z M-30 -48 H30 L20 -68 H-20Z" fill="#c9455a"/><rect x="-30" y="0" width="60" height="70" fill="#4a3b78"/><rect x="-10" y="30" width="20" height="40" fill="#ffd27a"/></g>
+  <path d="M520 560 Q640 500 760 560" stroke="#d84b5a" stroke-width="14" fill="none"/><path d="M520 560 L520 600 M760 560 L760 600 M600 534 L600 590 M680 534 L680 590" stroke="#d84b5a" stroke-width="8"/>
+  <ellipse cx="640" cy="640" rx="210" ry="40" fill="#3f6fb0" opacity=".55"/>
+  ${tree(40, 520, 1.1)}${tree(560, 440, .8)}${tree(960, 560, 1.2)}${tree(740, 430, .7)}
+  <path d="M0 250 Q250 290 500 240 T1000 260" stroke="#2b2140" stroke-width="2" fill="none"/>
+  ${[60, 160, 260, 360, 460, 560, 660, 760, 860, 960].map((x, i) => `<circle cx="${x}" cy="${262 + Math.sin(i) * 14}" r="9" fill="${i % 2 ? '#ffb347' : '#ff7a8a'}"/>`).join('')}
+  <path d="${path}" stroke="#fff3c4" stroke-opacity=".35" stroke-width="22" fill="none" stroke-linecap="round"/>
+  <path d="${path}" stroke="#fff3c4" stroke-width="4" stroke-dasharray="2 18" fill="none" stroke-linecap="round"/>
+  ${petals}
+  ${lanterns}
+</svg>`;
+}

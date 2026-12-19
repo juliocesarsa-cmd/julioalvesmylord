@@ -1,0 +1,484 @@
+import { LETTERS, evaluateTrace, classify, MIRROR, FLIP, cleanStrokes } from './letters.js';
+import { createPad } from './pad.js';
+import { heroine, faisca, creature, mapSVG, OUTFITS, CARDS } from './art.js';
+import { INTRO, STATIONS, ENDING, PRAISE, TIPS } from './content.js';
+import { state, loadState, connectCloud, save, reset, speak, stopSpeaking, startClock, today } from './services.js';
+
+const app = document.getElementById('app');
+const $ = (s, el = app) => el.querySelector(s);
+const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const S = () => state();
+const nm = (t) => t.replaceAll('{nome}', S().nick);
+const pick = (a) => a[Math.floor(Math.random() * a.length)];
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+let pad = null;
+let snooze = () => {};
+
+const ICON = {
+  back: '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  ear: '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+  album: '<svg viewBox="0 0 24 24" width="26" height="26"><rect x="4" y="3" width="12" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8" y="6" width="12" height="16" rx="2" fill="currentColor"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" width="28" height="28"><path d="M14 3a9 9 0 100 18 11 11 0 010-18z" fill="currentColor"/></svg>',
+};
+
+function setPad(p) { pad?.destroy(); pad = p; }
+function view(html, cls = '') {
+  stopSpeaking();
+  setPad(null);
+  app.className = cls;
+  app.innerHTML = html;
+  app.scrollTop = 0;
+  const h = app.querySelector('h1,h2');
+  h?.setAttribute('tabindex', '-1');
+}
+
+// ---------- boas-vindas ----------
+function welcome() {
+  const s = S();
+  view(`<section class="welcome">
+    <div class="hero-art">${heroine(OUTFITS[s.outfit], 200)}</div>
+    <div class="panel">
+      <h1>Lua das Letras</h1>
+      <p>Uma aventura no Bairro das Lanternas.</p>
+      <h3>Como a Faísca vai te chamar?</h3>
+      <div class="row" id="nicks">${['Gigi', 'Makoto'].map((n) => `<button class="chip${s.nick === n ? ' sel' : ''}" data-n="${n}">${n}</button>`).join('')}</div>
+      <h3>Cor da sua roupa de guardiã</h3>
+      <div class="row" id="outfits">${OUTFITS.map((o, i) => `<button class="swatch${s.outfit === i ? ' sel' : ''}" data-i="${i}" style="--c:${o.main}" aria-label="${o.name}"><span></span>${o.name}</button>`).join('')}</div>
+      <button class="big primary" id="go">Começar a aventura</button>
+    </div>
+  </section>`, 'night');
+  $('#nicks').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; s.nick = b.dataset.n; save(); welcome(); };
+  $('#outfits').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; s.outfit = +b.dataset.i; save(); welcome(); };
+  $('#go').onclick = () => { s.started = true; save(); story(INTRO, map, 'Começar'); };
+}
+
+// ---------- história ----------
+function story(lines, next, lastLabel = 'Continuar') {
+  let i = 0;
+  const show = () => {
+    const text = nm(lines[i]);
+    view(`<section class="story">
+      <div class="story-art">${i === lines.length - 1 && lines === INTRO ? heroine(OUTFITS[S().outfit], 220) : ''}${faisca(200)}</div>
+      <div class="bubble"><p>${esc(text)}</p>
+        <div class="row end">
+          <button class="icon" id="listen" aria-label="Ouvir">${ICON.ear}</button>
+          <button class="big primary" id="next">${i < lines.length - 1 ? 'Continuar' : esc(lastLabel)}</button>
+        </div>
+        <div class="dots">${lines.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
+      </div></section>`, 'night');
+    $('#listen').onclick = () => speak(text, { force: true });
+    $('#next').onclick = () => { i++; i < lines.length ? show() : next(); };
+    speak(text);
+  };
+  show();
+}
+
+// ---------- mapa ----------
+const doneIdx = () => STATIONS.map((st, i) => (S().stations[st.id]?.done ? i : -1)).filter((i) => i >= 0);
+const unlocked = (i) => i === 0 || S().stations[STATIONS[i - 1].id]?.done;
+
+function map() {
+  const s = S();
+  const lit = doneIdx();
+  const nextI = STATIONS.findIndex((st) => !s.stations[st.id]?.done);
+  view(`<header class="top">
+      <h2>Bairro das Lanternas</h2>
+      <div class="row">
+        <button class="pill" id="album">${ICON.album}<span>Álbum ${s.cards.length}/${CARDS.length}</span></button>
+        <button class="icon ghost" id="parents" aria-label="Área dos pais (segure)">${ICON.moon}</button>
+      </div>
+    </header>
+    <div class="map-wrap">${mapSVG(lit)}</div>
+    <div class="map-foot">
+      <div class="mini">${faisca(64)}</div>
+      <p id="say">${nextI >= 0 ? `${esc(s.nick)}, toque na lanterna ${nextI + 1}: ${esc(STATIONS[nextI].name)}.` : `Todas as lanternas brilham! Treine de novo para achar as cartas raras.`}</p>
+    </div>`, 'night');
+  app.querySelectorAll('.stop').forEach((g) => {
+    if (+g.dataset.i === nextI) g.classList.add('next');
+    if (!unlocked(+g.dataset.i)) g.classList.add('locked');
+    const open = () => {
+      const i = +g.dataset.i;
+      if (!unlocked(i)) {
+        const t = 'Essa lanterna ainda está longe. Acenda a anterior primeiro!';
+        $('#say').textContent = t; speak(t); return;
+      }
+      station(i);
+    };
+    g.addEventListener('click', open);
+    g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') open(); });
+  });
+  $('#album').onclick = album;
+  holdToOpen($('#parents'), parentsGate);
+}
+
+function holdToOpen(btn, fn) {
+  let t = null;
+  const say = () => { const p = $('#say'); if (p) p.textContent = 'Área dos responsáveis: segure a lua por 2 segundos.'; };
+  btn.addEventListener('pointerdown', () => { btn.classList.add('holding'); t = setTimeout(() => { btn.classList.remove('holding'); fn(); }, 2000); });
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) btn.addEventListener(ev, () => { btn.classList.remove('holding'); if (t) { clearTimeout(t); t = null; } });
+  btn.addEventListener('click', say);
+}
+
+// ---------- estação ----------
+function station(i) {
+  const st = STATIONS[i];
+  story([st.story], () => (st.type === 'trace' ? traceStation(i) : dictStation(i)), 'Vamos lá!');
+}
+
+function exerciseShell(st, total, extra = '') {
+  view(`<header class="top light">
+      <button class="icon" id="back" aria-label="Voltar ao mapa">${ICON.back}</button>
+      <h2>${esc(st.name)}</h2>
+      <div class="lanterns" id="prog">${Array.from({ length: total }, () => '<i></i>').join('')}</div>
+    </header>
+    ${extra}
+    <div class="pad" id="pad"></div>
+    <div class="feedback" id="fb" aria-live="polite"></div>
+    <footer class="tools">
+      <button class="big soft" id="clear">Apagar</button>
+      <button class="big soft" id="help">Mostrar como faz</button>
+      <button class="big primary" id="done">Pronto!</button>
+    </footer>`, 'paper');
+  $('#back').onclick = map;
+}
+const setProg = (k, cls) => { const el = app.querySelectorAll('#prog i')[k]; if (el) el.className = cls; };
+function feedback(html, kind = '') {
+  const fb = $('#fb'); if (!fb) return;
+  fb.className = 'feedback show ' + kind;
+  fb.innerHTML = html;
+}
+const moons = (n) => `<span class="moons" aria-label="${n} de 3 luas">${[1, 2, 3].map((k) => `<i class="${k <= n ? 'on' : ''}"></i>`).join('')}</span>`;
+
+function stat(key) { const s = S().stats; return (s[key] ||= { tries: 0, ok: 0, mirror: 0, swap: 0, help: 0, stars: 0 }); }
+function sample(key, strokes) {
+  const simple = cleanStrokes(strokes).map((s) => s.filter((_, i) => i % 2 === 0 || i === s.length - 1).map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]));
+  if (!simple.length) return;
+  const e = (S().samples[key] ||= {});
+  const entry = { d: today(), s: simple };
+  if (!e.first) e.first = entry;
+  e.last = entry;
+}
+
+function traceStation(i) {
+  const st = STATIONS[i];
+  const key = st.letter;
+  const steps = ['guided', 'guided', 'faded', 'faded', 'free', 'free'];
+  let k = 0, tries = 0, starSum = 0;
+  exerciseShell(st, steps.length, `<p class="instr" id="instr"></p>`);
+  setPad(createPad($('#pad'), [{ type: 'letter', key, mode: steps[0], active: true }]));
+  const instrFor = (m) => m === 'guided' ? `Siga o caminho brilhante: comece na estrela 1.` : m === 'faded' ? `Agora o caminho está mais clarinho. Comece na estrela.` : `Agora é com você! Escreva o ${key} sozinha.`;
+  const load = () => {
+    tries = 0;
+    pad.setCells([{ type: 'letter', key, mode: steps[k], active: true }]);
+    $('#instr').textContent = instrFor(steps[k]);
+    setProg(k, 'cur');
+    $('#fb').className = 'feedback';
+  };
+  load();
+  speak(LETTERS[key].hint);
+  $('#clear').onclick = () => pad.clear();
+  $('#help').onclick = async () => { pad.clear(); speak(LETTERS[key].hint, { force: true }); await pad.demo(key); };
+  $('#done').onclick = async () => {
+    const strokes = pad.strokes;
+    const r = evaluateTrace(strokes, key, { free: steps[k] === 'free' });
+    if (r.empty) { feedback('Desenhe a letra com a caneta primeiro.'); return; }
+    const sst = stat(key);
+    sst.tries++; tries++;
+    if (r.mirrored) sst.mirror++;
+    if (steps[k] === 'free') sample(key, strokes);
+    if (r.good) {
+      sst.ok++; sst.stars += r.stars; starSum += r.stars;
+      const p = pick(PRAISE);
+      feedback(`${moons(r.stars)}<b>${p}</b>${r.stars < 3 && r.tip === 'direcao' ? ` <span>${TIPS.direcao()}</span>` : ''}`, 'good');
+      speak(p);
+      setProg(k, 'on');
+      save();
+      await wait(1300);
+      return advance();
+    }
+    const tip = r.tip === 'mirror' ? TIPS.mirror(key, LETTERS) : TIPS[r.tip]?.() || TIPS.faltou();
+    save();
+    if (tries >= 2) {
+      feedback(`<b>Tudo bem!</b> <span>Olha como faz, e vamos para a próxima.</span>`, 'soft');
+      speak('Tudo bem! Olha como faz.');
+      starSum += 1;
+      setProg(k, 'half');
+      pad.clear();
+      await pad.demo(key);
+      return advance();
+    }
+    feedback(`<b>Quase!</b> <span>${esc(tip)}</span>`, 'soft');
+    speak(tip);
+    await wait(700);
+    pad.clear();
+    if (r.tip === 'mirror' || r.tip === 'direcao') await pad.demo(key);
+  };
+  const advance = () => {
+    k++;
+    if (k < steps.length) return load();
+    finishStation(i, starSum / steps.length);
+  };
+}
+
+function dictStation(i) {
+  const st = STATIONS[i];
+  const words = st.words;
+  let k = 0, tries = 0, okCount = 0;
+  exerciseShell(st, words.length, `<div class="listen-row"><button class="big listen" id="hear">${ICON.ear}<span>Ouvir a palavra</span></button><p class="instr">Escreva a letra que falta no quadradinho.</p></div>`);
+  $('#help').textContent = 'Dica';
+  const cellsFor = (wd) => {
+    const ans = wd.w[wd.i];
+    const pre = wd.w.slice(0, wd.i), post = wd.w.slice(wd.i + 1);
+    return [
+      ...(pre ? [{ type: 'text', ch: pre }] : []),
+      { type: 'letter', key: ans, box: true, active: true, mode: 'none', width: ans === 'm' ? 1.5 : 1.25 },
+      ...(post ? [{ type: 'text', ch: post }] : []),
+    ];
+  };
+  setPad(createPad($('#pad'), cellsFor(words[0])));
+  const say = () => speak(words[k].w, { rate: 0.85, force: true });
+  const load = () => {
+    tries = 0;
+    pad.setCells(cellsFor(words[k]));
+    setProg(k, 'cur');
+    $('#fb').className = 'feedback';
+    say();
+  };
+  load();
+  $('#hear').onclick = say;
+  $('#clear').onclick = () => pad.clear();
+  $('#help').onclick = async () => {
+    const ans = words[k].w[words[k].i];
+    stat(ans).help++;
+    pad.clear();
+    speak(LETTERS[ans].hint, { force: true });
+    await pad.demo(ans);
+  };
+  $('#done').onclick = async () => {
+    const wd = words[k];
+    const ans = wd.w[wd.i];
+    const strokes = pad.strokes;
+    if (!cleanStrokes(strokes).length) { feedback('Escreva a letra no quadradinho primeiro.'); return; }
+    const r = classify(strokes);
+    const sst = stat(ans);
+    sst.tries++; tries++;
+    sample(ans, strokes);
+    if (r.letter === ans) {
+      sst.ok++;
+      if (tries === 1) okCount++;
+      const p = pick(PRAISE);
+      feedback(`<b>${p}</b> <span class="word">${esc(wd.w)}</span>`, 'good');
+      speak(`${p} ${wd.w}.`);
+      setProg(k, 'on');
+      save();
+      await wait(1600);
+      return advance();
+    }
+    let tip;
+    if (r.letter && (MIRROR[ans] === r.letter || FLIP[ans] === r.letter)) { sst.mirror++; tip = TIPS.mirror(ans, LETTERS); }
+    else if ((ans === 'm' && r.letter === 'n') || (ans === 'n' && r.letter === 'm')) {
+      sst.swap++;
+      tip = ans === 'm' ? `Escuta de novo: ${wd.w}. Com a boca fechadinha, mmm. O m tem ${LETTERS.m.short}.` : `Escuta de novo: ${wd.w}. Com a língua lá em cima, nnn. O n tem ${LETTERS.n.short}.`;
+    } else if (r.letter) tip = `Hum, parece outra letra. Escute de novo com calma.`;
+    else tip = r.reason === 'sem-barriga' || r.reason === 'baixa-indefinida' ? 'Não consegui ler direitinho. Use bem as linhas da pauta e tente de novo.' : 'Não consegui ler direitinho. Vamos tentar de novo, com calma?';
+    save();
+    if (tries >= 2) {
+      sst.help++;
+      feedback(`<b>Tudo bem!</b> <span>A palavra é <span class="word">${esc(wd.w)}</span>. Olha como se faz o ${esc(ans)}.</span>`, 'soft');
+      speak(`Tudo bem! A palavra é ${wd.w}.`);
+      setProg(k, 'half');
+      pad.clear();
+      await pad.demo(ans);
+      return advance();
+    }
+    feedback(`<b>Quase!</b> <span>${esc(tip)}</span>`, 'soft');
+    await speak(tip);
+    pad.clear();
+  };
+  const advance = () => {
+    k++;
+    if (k < words.length) return load();
+    finishStation(i, 1 + (2 * okCount) / words.length);
+  };
+}
+
+function finishStation(i, avg) {
+  const s = S();
+  const st = STATIONS[i];
+  const rec = (s.stations[st.id] ||= { done: false, plays: 0, best: 0 });
+  const first = !rec.done;
+  rec.done = true; rec.plays++; rec.best = Math.max(rec.best, Math.round(avg * 10) / 10);
+  let card = null;
+  if (!s.cards.includes(st.card)) card = st.card;
+  else card = CARDS.find((c) => c.rare && !s.cards.includes(c.id))?.id || null;
+  if (card) s.cards.push(card);
+  save();
+  const lines = [st.done];
+  const after = () => (card ? reward(card, after2) : after2());
+  const after2 = () => (first && doneIdx().length === STATIONS.length ? story([ENDING], map, 'Voltar ao mapa') : map());
+  story(lines, after, card ? 'Ver a carta nova' : 'Voltar ao mapa');
+}
+
+// ---------- cartas ----------
+function cardHTML(c, big = false) {
+  return `<div class="card${c.rare ? ' rare' : ''}${big ? ' big' : ''}">
+    <div class="card-art">${creature(c.id, big ? 220 : 120)}</div>
+    <div class="card-name">${esc(c.name)}</div>
+    ${c.rare ? '<div class="tag">Rara</div>' : ''}
+    ${big ? `<p class="fact">${esc(c.fact)}</p>` : ''}
+  </div>`;
+}
+function reward(id, next) {
+  const c = CARDS.find((x) => x.id === id);
+  view(`<section class="reward">
+    <h1>Nova carta!</h1>
+    <div class="reveal">${cardHTML(c, true)}</div>
+    <div class="row center"><button class="icon" id="listen" aria-label="Ouvir">${ICON.ear}</button><button class="big primary" id="ok">Guardar no álbum</button></div>
+  </section>`, 'night');
+  const t = `Você ganhou a carta ${c.name}! ${c.fact}`;
+  speak(t);
+  $('#listen').onclick = () => speak(t, { force: true });
+  $('#ok').onclick = next;
+}
+function album() {
+  const s = S();
+  view(`<header class="top">
+      <button class="icon" id="back" aria-label="Voltar">${ICON.back}</button>
+      <h2>Álbum de cartas</h2><span class="count">${s.cards.length} de ${CARDS.length}</span>
+    </header>
+    <p class="album-note">As cartas raras aparecem quando você treina de novo uma lanterna que já acendeu.</p>
+    <div class="album">${CARDS.map((c) => s.cards.includes(c.id)
+      ? `<button class="slot" data-id="${c.id}">${cardHTML(c)}</button>`
+      : `<div class="slot empty"><div class="card ghost"><div class="card-art">?</div><div class="card-name">${c.rare ? 'Carta rara' : '???'}</div></div></div>`).join('')}</div>
+    <div class="modal" id="modal" hidden></div>`, 'night');
+  $('#back').onclick = map;
+  app.querySelectorAll('.slot[data-id]').forEach((b) => (b.onclick = () => {
+    const c = CARDS.find((x) => x.id === b.dataset.id);
+    const m = $('#modal');
+    m.hidden = false;
+    m.innerHTML = `<div class="modal-box">${cardHTML(c, true)}<div class="row center"><button class="icon" id="ml" aria-label="Ouvir">${ICON.ear}</button><button class="big primary" id="mc">Fechar</button></div></div>`;
+    $('#ml').onclick = () => speak(`${c.name}. ${c.fact}`, { force: true });
+    $('#mc').onclick = () => { m.hidden = true; stopSpeaking(); };
+  }));
+}
+
+// ---------- área dos responsáveis ----------
+function parentsGate() {
+  const a = 3 + Math.floor(Math.random() * 7), b = 3 + Math.floor(Math.random() * 7);
+  let typed = '';
+  view(`<section class="gate panel">
+    <h2>Área dos responsáveis</h2>
+    <p>Quanto é ${a} × ${b}?</p>
+    <div class="typed" id="typed">&nbsp;</div>
+    <div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, '⌫', 0, 'OK'].map((k) => `<button class="key" data-k="${k}">${k}</button>`).join('')}</div>
+    <button class="big soft" id="back">Voltar</button>
+  </section>`, 'night');
+  $('#back').onclick = map;
+  $('.keys').onclick = (e) => {
+    const k = e.target.closest('button')?.dataset.k;
+    if (k == null) return;
+    if (k === '⌫') typed = typed.slice(0, -1);
+    else if (k === 'OK') { if (+typed === a * b) return parents(); typed = ''; }
+    else if (typed.length < 3) typed += k;
+    $('#typed').innerHTML = typed ? esc(typed) : '&nbsp;';
+  };
+}
+
+function strokesSVG(entry) {
+  if (!entry) return '<div class="nosample">ainda sem amostra</div>';
+  const pts = entry.s.flat();
+  const xs = pts.map((p) => p[0]);
+  const minX = Math.min(...xs) - 0.3, maxX = Math.max(...xs) + 0.3;
+  const w = Math.max(1.4, maxX - minX);
+  const paths = entry.s.map((s) => `<polyline points="${s.map(([x, y]) => `${(x - minX).toFixed(2)},${y.toFixed(2)}`).join(' ')}"/>`).join('');
+  return `<svg viewBox="0 -0.2 ${w.toFixed(2)} 3.4" class="sample">
+    <rect x="0" y="0" width="${w}" height="1" fill="#e3f1ff"/><rect x="0" y="1" width="${w}" height="1" fill="#fff6e3"/><rect x="0" y="2" width="${w}" height="1" fill="#efe3d6"/>
+    <line x1="0" x2="${w}" y1="2" y2="2" stroke="#7a4f2a" stroke-width=".04"/>
+    <g fill="none" stroke="#4a2d8a" stroke-width=".08" stroke-linecap="round" stroke-linejoin="round">${paths}</g></svg>
+    <small>${esc(entry.d.split('-').reverse().join('/'))}</small>`;
+}
+
+function parents() {
+  const s = S();
+  const keys = ['b', 'd', 'p', 'm', 'n'];
+  const last7 = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(); d.setDate(d.getDate() - (6 - i));
+    const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    return { k, label: d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', ''), min: Math.round((s.days[k] || 0) / 60) };
+  });
+  const maxMin = Math.max(15, ...last7.map((d) => d.min));
+  const totalMin = Math.round(Object.values(s.days).reduce((a, b) => a + b, 0) / 60);
+  const daysCount = Object.keys(s.days).length;
+  const rows = keys.map((k) => {
+    const st = s.stats[k];
+    if (!st?.tries) return `<tr><td class="lt">${k}</td><td colspan="4" class="muted">ainda não treinou</td></tr>`;
+    const pct = Math.round((st.ok / st.tries) * 100);
+    return `<tr><td class="lt">${k}</td>
+      <td><div class="bar"><span style="width:${pct}%"></span></div><b>${pct}%</b> <small>${st.ok} de ${st.tries}</small></td>
+      <td>${st.mirror}</td><td>${k === 'm' || k === 'n' ? st.swap : '–'}</td><td>${st.help}</td></tr>`;
+  }).join('');
+  view(`<header class="top light">
+      <button class="icon" id="back" aria-label="Voltar ao mapa">${ICON.back}</button>
+      <h2>Como ${esc(s.nick)} está indo</h2>
+    </header>
+    <section class="parents">
+      <div class="figs">
+        <div><b>${totalMin}</b><span>minutos de treino no total</span></div>
+        <div><b>${daysCount}</b><span>dias com treino</span></div>
+        <div><b>${doneIdx().length}/${STATIONS.length}</b><span>lanternas acesas</span></div>
+        <div><b>${s.cards.length}/${CARDS.length}</b><span>cartas</span></div>
+      </div>
+      <h3>Últimos 7 dias (minutos)</h3>
+      <div class="week">${last7.map((d) => `<div><div class="col"><span style="height:${(d.min / maxMin) * 100}%"></span></div><b>${d.min}</b><small>${esc(d.label)}</small></div>`).join('')}</div>
+      <h3>Acertos por letra</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Letra</th><th>Acertos</th><th>Espelhou</th><th>Trocou m/n</th><th>Pediu ajuda</th></tr></thead>
+        <tbody>${rows}</tbody></table></div>
+      <p class="muted">"Espelhou" conta as vezes em que o app leu a letra virada (b↔d, p↔q) ou de cabeça pra baixo (b↔p). A leitura automática pode errar, então use como pista, não como nota.</p>
+      <h3>Primeira escrita e mais recente</h3>
+      <div class="samples">${keys.map((k) => `<div class="smp"><h4>${k}</h4><div class="pair"><div>${strokesSVG(s.samples[k]?.first)}<em>primeira</em></div><div>${strokesSVG(s.samples[k]?.last)}<em>mais recente</em></div></div></div>`).join('')}</div>
+      <h3>Ajustes</h3>
+      <div class="settings">
+        <label>Apelido <span class="row">${['Gigi', 'Makoto'].map((n) => `<button class="chip${s.nick === n ? ' sel' : ''}" data-nick="${n}">${n}</button>`).join('')}</span></label>
+        <label>Aviso de pausa depois de <span class="row">${[10, 15, 20].map((n) => `<button class="chip${s.settings.sessionMin === n ? ' sel' : ''}" data-min="${n}">${n} min</button>`).join('')}</span></label>
+        <label>Voz <span class="row">${[['Ligada', true], ['Desligada', false]].map(([t, v]) => `<button class="chip${s.settings.voice === v ? ' sel' : ''}" data-voice="${v}">${t}</button>`).join('')}</span></label>
+      </div>
+      <div class="danger"><button class="big soft" id="reset">Recomeçar o progresso</button><span id="rs"></span></div>
+    </section>`, 'paper');
+  $('#back').onclick = map;
+  app.querySelectorAll('[data-nick]').forEach((b) => (b.onclick = () => { s.nick = b.dataset.nick; save(); parents(); }));
+  app.querySelectorAll('[data-min]').forEach((b) => (b.onclick = () => { s.settings.sessionMin = +b.dataset.min; save(); parents(); }));
+  app.querySelectorAll('[data-voice]').forEach((b) => (b.onclick = () => { s.settings.voice = b.dataset.voice === 'true'; save(); parents(); }));
+  let armed = false;
+  $('#reset').onclick = () => {
+    if (!armed) { armed = true; $('#reset').textContent = 'Toque de novo para apagar tudo'; $('#rs').textContent = 'Isso apaga lanternas, cartas e estatísticas.'; return; }
+    reset(); parents();
+  };
+}
+
+// ---------- pausa ----------
+function breakModal() {
+  const m = document.createElement('div');
+  m.className = 'modal';
+  const t = `${S().nick}, você treinou ${S().settings.sessionMin} minutos! A Faísca está muito orgulhosa. Que tal descansar a mão?`;
+  m.innerHTML = `<div class="modal-box">${faisca(110)}<p>${esc(t)}</p>
+    <div class="row center"><button class="big soft" id="more">Só mais um pouquinho</button><button class="big primary" id="stop">Terminar por hoje</button></div></div>`;
+  document.body.appendChild(m);
+  speak(t);
+  m.querySelector('#more').onclick = () => { snooze(); m.remove(); };
+  m.querySelector('#stop').onclick = () => {
+    m.querySelector('.modal-box').innerHTML = `${faisca(110)}<p>Até amanhã, ${esc(S().nick)}! As lanternas vão ficar esperando por você.</p>`;
+    speak(`Até amanhã, ${S().nick}!`);
+  };
+}
+
+// ---------- início ----------
+async function start(hot) {
+  await loadState(hot);
+  window.claude?.hot?.snapshot?.(() => ({ save: S() }));
+  S().started ? map() : welcome();
+  snooze = startClock(breakModal);
+  connectCloud(() => { if (!app.querySelector('.pad')) (S().started ? map() : welcome()); });
+}
+const hot = window.claude?.hot;
+hot?.ready ? hot.ready(start) : start(hot?.data ?? {});
