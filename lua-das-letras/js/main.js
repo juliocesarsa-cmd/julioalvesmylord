@@ -1,5 +1,6 @@
 import { LETTERS, getGlyph, evaluateTrace, classify, MIRROR, FLIP, cleanStrokes } from './letters.js';
 import { fractionStation } from './fractions.js';
+import { check } from './recognizer.js';
 import { createPad } from './pad.js';
 import { heroine, faisca, creature, mapSVG, OUTFITS, CARDS } from './art.js';
 import { INTRO, PRAISE, TIPS, WORLDS } from './content.js';
@@ -165,6 +166,7 @@ function station(i) {
   const go = () => {
     if (st.type === 'trace') return traceStation(i);
     if (st.type === 'dict') return dictStation(i);
+    if (st.type === 'word') return wordStation(i);
     return fractionStation(fracCtx(), st, (avg) => finishStation(i, avg));
   };
   story([st.story], go, 'Vamos lá!');
@@ -227,14 +229,21 @@ function sample(key, strokes) {
 
 function traceStation(i) {
   const st = STATIONS_OF()[i];
-  const key = st.letter;
-  const steps = ['guided', 'guided', 'faded', 'faded', 'free', 'free'];
+  const letters = st.letters || [st.letter];
+  const plan = letters.length === 1
+    ? ['guided', 'guided', 'faded', 'faded', 'free', 'free'].map((m) => [letters[0], m])
+    : letters.flatMap((L) => ['guided', 'faded', 'free'].map((m) => [L, m]));
+  const steps = plan.map((p) => p[1]);
+  let key = plan[0][0];
   let k = 0, tries = 0, starSum = 0;
   exerciseShell(st, steps.length, `<p class="instr" id="instr"></p>`);
-  setPad(createPad($('#pad'), [{ type: 'letter', key, mode: steps[0], active: true }]));
+  setPad(createPad($('#pad'), [{ type: 'letter', key, mode: steps[0], active: true }], { rows: W.rows || 3 }));
   const instrFor = (m) => m === 'guided' ? `Siga o caminho brilhante: comece na estrela 1.` : m === 'faded' ? `Agora o caminho está mais clarinho. Comece na estrela.` : `Agora é com você! Escreva o ${key} sozinha.`;
   const load = () => {
     tries = 0;
+    const changed = key !== plan[k][0];
+    key = plan[k][0];
+    if (changed) speak(getGlyph(key).hint);
     pad.setCells([{ type: 'letter', key, mode: steps[k], active: true }]);
     $('#instr').textContent = instrFor(steps[k]);
     setProg(k, 'cur');
@@ -297,12 +306,12 @@ function dictStation(i) {
     const pre = wd.w.slice(0, wd.i), post = wd.w.slice(wd.i + 1);
     return [
       ...(pre ? [{ type: 'text', ch: pre }] : []),
-      { type: 'letter', key: ans, box: true, active: true, mode: 'none', width: ans === 'm' ? 1.5 : 1.25 },
+      { type: 'letter', key: ans, box: true, active: true, mode: 'none', width: ans === 'm' || ans === 'M' ? 1.6 : 1.3 },
       ...(post ? [{ type: 'text', ch: post }] : []),
     ];
   };
-  setPad(createPad($('#pad'), cellsFor(words[0])));
-  const say = () => speak(words[k].w, { rate: 0.85, force: true });
+  setPad(createPad($('#pad'), cellsFor(words[0]), { rows: W.rows || 3 }));
+  const say = () => speak(words[k].w.toLowerCase(), { rate: 0.85, force: true });
   const load = () => {
     tries = 0;
     pad.setCells(cellsFor(words[k]));
@@ -325,7 +334,12 @@ function dictStation(i) {
     const ans = wd.w[wd.i];
     const strokes = pad.strokes;
     if (!cleanStrokes(strokes).length) { feedback('Escreva a letra no quadradinho primeiro.'); return; }
-    const r = classify(strokes);
+    const upper = ans !== ans.toLowerCase();
+    let r;
+    if (upper) {
+      const c = check(strokes, ans, 'letter');
+      r = { letter: c.ok ? ans : c.read, mirroredUpper: !!c.mirrored };
+    } else r = classify(strokes);
     const sst = stat(ans);
     sst.tries++; tries++;
     sample(ans, strokes);
@@ -334,24 +348,32 @@ function dictStation(i) {
       if (tries === 1) okCount++;
       const p = pick(PRAISE);
       feedback(`<b>${p}</b> <span class="word">${esc(wd.w)}</span>`, 'good');
-      speak(`${p} ${wd.w}.`);
+      speak(`${p} ${wd.w.toLowerCase()}.`);
       setProg(k, 'on');
       save();
       await wait(1600);
       return advance();
     }
     let tip;
-    if (r.letter && (MIRROR[ans] === r.letter || FLIP[ans] === r.letter)) { sst.mirror++; tip = TIPS.mirror(ans, LETTERS); }
-    else if ((ans === 'm' && r.letter === 'n') || (ans === 'n' && r.letter === 'm')) {
+    const lw = wd.w.toLowerCase();
+    const A = ans.toLowerCase(), got = (r.letter || '').toLowerCase();
+    const soundBD = { b: `No B a boca fecha e abre: bbb, de ${lw}.`, d: `No D a pontinha da língua encosta atrás dos dentes de cima: ddd, de ${lw}.` };
+    if (r.mirroredUpper) { sst.mirror++; tip = TIPS.mirror(ans, LETTERS); }
+    else if (!upper && r.letter && (MIRROR[ans] === r.letter || FLIP[ans] === r.letter)) {
+      sst.mirror++; tip = TIPS.mirror(ans, LETTERS) + ((A === 'b' && got === 'd') || (A === 'd' && got === 'b') ? ' ' + soundBD[A] : '');
+    } else if ((A === 'b' && got === 'd') || (A === 'd' && got === 'b')) {
+      sst.swap++; tip = `Escuta de novo: ${lw}. ${soundBD[A]}`;
+    } else if ((A === 'm' && got === 'n') || (A === 'n' && got === 'm')) {
       sst.swap++;
-      tip = ans === 'm' ? `Escuta de novo: ${wd.w}. Com a boca fechadinha, mmm. O m tem ${LETTERS.m.short}.` : `Escuta de novo: ${wd.w}. Com a língua lá em cima, nnn. O n tem ${LETTERS.n.short}.`;
+      const shapeM = upper ? 'dois pauzinhos e um V no meio' : LETTERS.m.short, shapeN = upper ? 'dois pauzinhos e uma diagonal' : LETTERS.n.short;
+      tip = A === 'm' ? `Escuta de novo: ${lw}. Com a boca fechadinha, mmm. O M tem ${shapeM}.` : `Escuta de novo: ${lw}. Com a língua lá em cima, nnn. O N tem ${shapeN}.`;
     } else if (r.letter) tip = `Hum, parece outra letra. Escute de novo com calma.`;
     else tip = r.reason === 'sem-barriga' || r.reason === 'baixa-indefinida' ? 'Não consegui ler direitinho. Use bem as linhas da pauta e tente de novo.' : 'Não consegui ler direitinho. Vamos tentar de novo, com calma?';
     save();
     if (tries >= 2) {
       sst.help++;
       feedback(`<b>Tudo bem!</b> <span>A palavra é <span class="word">${esc(wd.w)}</span>. Olha como se faz o ${esc(ans)}.</span>`, 'soft');
-      speak(`Tudo bem! A palavra é ${wd.w}.`);
+      speak(`Tudo bem! A palavra é ${wd.w.toLowerCase()}.`);
       setProg(k, 'half');
       pad.clear();
       await pad.demo(ans);
@@ -366,6 +388,65 @@ function dictStation(i) {
     if (k < words.length) return load();
     finishStation(i, 1 + (2 * okCount) / words.length);
   };
+}
+
+// Ditado da palavra inteira: um quadradinho por letra.
+function wordStation(i) {
+  const st = STATIONS_OF()[i];
+  const words = st.words;
+  let k = 0, tries = 0, okCount = 0;
+  exerciseShell(st, words.length, `<div class="listen-row"><button class="big listen" id="hear">${ICON.ear}<span>Ouvir a palavra</span></button><p class="instr">Escreva a palavra, uma letra em cada quadradinho.</p></div>`);
+  $('#help').textContent = 'Dica';
+  const cellsFor = (w) => [...w].map((ch, j) => ({ type: 'letter', key: ch, box: true, active: j === 0, mode: 'none', width: Math.max(1.05, getGlyph(ch).width) }));
+  setPad(createPad($('#pad'), cellsFor(words[0]), { rows: 2 }));
+  const say = () => speak(words[k].toLowerCase(), { rate: 0.85, force: true });
+  const load = () => { tries = 0; pad.setCells(cellsFor(words[k])); setProg(k, 'cur'); $('#fb').className = 'feedback'; say(); };
+  load();
+  $('#hear').onclick = say;
+  $('#clear').onclick = () => { pad.clear(); pad.markCells([]); };
+  $('#help').onclick = async () => {
+    const w = words[k];
+    speak(`${w.toLowerCase()}: ${[...w].join(', ')}.`, { force: true });
+    pad.clear(); pad.markCells([]);
+    for (let j = 0; j < w.length; j++) await pad.demo(w[j], '#ff8a3d', j);
+    stat('palavras').help++;
+  };
+  $('#done').onclick = async () => {
+    const w = words[k];
+    const per = pad.cellStrokes();
+    if (per.some((p) => !cleanStrokes(p).length)) { feedback('Escreva uma letra em cada quadradinho.'); return; }
+    const res = per.map((strokes, j) => check(strokes, w[j], 'letter'));
+    const ws = stat('palavras'); ws.tries++; tries++;
+    res.forEach((r, j) => { const ls = stat(w[j]); ls.tries++; if (r.ok) ls.ok++; if (r.mirrored) ls.mirror++; });
+    pad.markCells(res.map((r) => (r.ok ? 'ok' : 'bad')));
+    if (res.every((r) => r.ok)) {
+      ws.ok++; if (tries === 1) okCount++;
+      const p = pick(PRAISE);
+      feedback(`<b>${p}</b> <span class="word">${esc(w)}</span>`, 'good');
+      speak(`${p} ${w.toLowerCase()}.`); setProg(k, 'on'); save();
+      await wait(1700); return advance();
+    }
+    const bad = res.map((r, j) => (r.ok ? null : j)).filter((j) => j !== null);
+    const mirrored = bad.filter((j) => res[j].mirrored);
+    const bd = bad.find((j) => ('BD'.includes(w[j]) && 'BD'.includes(res[j].read || '') && res[j].read !== w[j]));
+    let tip;
+    if (mirrored.length) tip = `A letra ${w[mirrored[0]]} ficou virada. A barriguinha fica pra frente!`;
+    else if (bd !== undefined) tip = w[bd] === 'B' ? `Escute: ${w.toLowerCase()}. No B a boca fecha: bbb.` : `Escute: ${w.toLowerCase()}. No D a língua encosta atrás dos dentes: ddd.`;
+    else tip = bad.length === 1 ? `Quase tudo certo! Olhe de novo a ${bad[0] + 1}ª letra.` : 'Escute de novo e confira as letras laranjas.';
+    save();
+    if (tries >= 2) {
+      ws.help++;
+      feedback(`<b>Tudo bem!</b> <span>A palavra é <span class="word">${esc(w)}</span>. Olha como se escreve.</span>`, 'soft');
+      speak(`Tudo bem! A palavra é ${w.toLowerCase()}.`);
+      setProg(k, 'half');
+      pad.clear(); pad.markCells([]);
+      for (const j of bad) await pad.demo(w[j], '#ff8a3d', j);
+      return advance();
+    }
+    feedback(`<b>Quase!</b> <span>${esc(tip)}</span>`, 'soft');
+    speak(tip);
+  };
+  const advance = () => { k++; if (k < words.length) return load(); finishStation(i, 1 + (2 * okCount) / words.length); };
 }
 
 function finishStation(i, avg) {
@@ -467,7 +548,7 @@ function strokesSVG(entry) {
 
 function parents() {
   const s = S();
-  const keys = ['b', 'd', 'p', 'm', 'n'];
+  const keys = ['b', 'd', 'p', 'm', 'n', ...['B', 'D', 'P', 'R', 'M', 'N'].filter((k) => s.stats[k]?.tries)];
   const last7 = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(); d.setDate(d.getDate() - (6 - i));
     const k = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

@@ -61,7 +61,7 @@ export const ENDING = 'Capítulo 1 completo! Mas a Faísca viu o Sopro do Avesso
 export const PRAISE = ['Isso!', 'Muito bem!', 'Que traço lindo!', 'Arrasou!', 'Brilhou!', 'Perfeito!'];
 
 export const TIPS = {
-  mirror: (k, L) => `Opa, o Sopro do Avesso virou a sua letra! Lembra: ${L[k].short}.`,
+  mirror: (k, L) => `Opa, o Sopro do Avesso virou a sua letra! ${L[k]?.short ? `Lembra: ${L[k].short}.` : 'A barriguinha fica virada pra frente, pro lado que a gente escreve.'}`,
   faltou: () => 'Quase! Faltou um pedacinho da letra. Vamos de novo?',
   caminho: () => 'Tente ficar bem em cima do caminho brilhante.',
   direcao: () => 'Começa na estrelinha e segue as setinhas, tá?',
@@ -131,7 +131,54 @@ const NUM = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', '
 const DEN = { 2: ['meio', 'meios'], 3: ['terço', 'terços'], 4: ['quarto', 'quartos'], 5: ['quinto', 'quintos'], 6: ['sexto', 'sextos'], 7: ['sétimo', 'sétimos'], 8: ['oitavo', 'oitavos'], 9: ['nono', 'nonos'], 10: ['décimo', 'décimos'] };
 export const fracName = ([n, d]) => `${NUM[n]} ${DEN[d][n === 1 ? 0 : 1]}`;
 
+
+
+// ---------- Capítulo 2: Floresta dos Bambus (letra bastão maiúscula) ----------
+export const BAMBUS_INTRO = [
+  'O Sopro do Avesso fugiu para a Floresta dos Bambus! Lá, todas as placas são escritas em letra bastão, com letras grandes.',
+  'Ele trocou o B pelo D em todas as placas da floresta. A placa da BOLA agora diz DOLA, e a do DEDO diz BEDO!',
+  '— {nome}, o B e o D parecem parentes, mas cada um tem seu jeito e seu som — disse a Faísca. — Vamos treinar os dois?',
+];
+
+export const BAMBUS = [
+  {
+    id: 'b-portal', name: 'Portal de Bambu', type: 'trace', letters: ['B'], card: 'esquilo',
+    story: 'O Portal de Bambu precisa de um B bem forte. O B tem duas barriguinhas, viradas pra frente.',
+    done: 'O portal se abriu, e um esquilinho planou de um bambu pro outro!',
+  },
+  {
+    id: 'b-riacho', name: 'Riacho Cantante', type: 'trace', letters: ['D'], card: 'libelula',
+    story: 'No Riacho Cantante, a placa do D sumiu. O D tem uma barrigona só, virada pra frente.',
+    done: 'O riacho voltou a cantar, e uma libélula vermelha pousou no seu dedo.',
+  },
+  {
+    id: 'b-sons', name: 'Clareira dos Sons', type: 'dict', card: 'cigarra',
+    story: 'Na Clareira dos Sons, escute bem a palavra. No B a boca fecha: bbb. No D a língua encosta atrás dos dentes: ddd. Escreva a letra que falta!',
+    done: 'A clareira se encheu de música, e uma cigarra começou a cantar.',
+    words: [{ w: 'BOLA', i: 0 }, { w: 'DEDO', i: 0 }, { w: 'BOTA', i: 0 }, { w: 'DOCE', i: 0 }, { w: 'CABO', i: 2 }, { w: 'NADA', i: 2 }],
+  },
+  {
+    id: 'b-ponte', name: 'Ponte de Cipó', type: 'trace', letters: ['P', 'R'], card: 'arganaz',
+    story: 'Para atravessar a Ponte de Cipó, treine o P e o R. Os dois têm a barriguinha só em cima, virada pra frente.',
+    done: 'Você atravessou a ponte! Um bichinho dorminhoco acordou pra te dar oi.',
+  },
+  {
+    id: 'b-eco', name: 'Caverna do Eco', type: 'dict', card: 'martim',
+    story: 'Na Caverna do Eco, o M e o N se misturaram. No M a boca fecha: mmm. No N a língua sobe: nnn.',
+    done: 'O eco agora repete tudo certinho, e um martim-pescador saiu voando.',
+    words: [{ w: 'MÃO', i: 0 }, { w: 'NÃO', i: 0 }, { w: 'MATA', i: 0 }, { w: 'NATA', i: 0 }, { w: 'CAMA', i: 2 }, { w: 'CANA', i: 2 }],
+  },
+  {
+    id: 'b-templo', name: 'Templo da Lua', type: 'word', card: 'bambu',
+    story: 'No Templo da Lua, as placas estão em branco. Escute a palavra e escreva ela inteira, uma letra em cada quadradinho!',
+    done: 'As placas brilharam com as suas letras! O Espírito do Bambu fez uma reverência.',
+    words: ['BOLA', 'DADO', 'NADA', 'MALA', 'DEDO', 'BODE'],
+  },
+];
+export const BAMBUS_ENDING = 'Capítulo 2 completo! O Sopro do Avesso fugiu de novo... dessa vez para o Porto das Lanternas. Mas essa é outra história!';
+
 export const WORLDS = [
   { id: 'lanternas', name: 'Bairro das Lanternas', subject: 'Escrita', scene: 'lanternas', stations: STATIONS, intro: INTRO, ending: ENDING },
+  { id: 'bambus', name: 'Floresta dos Bambus', subject: 'Escrita · letra bastão', scene: 'bambus', rows: 2, stations: BAMBUS, intro: BAMBUS_INTRO, ending: BAMBUS_ENDING, needs: 'lanternas' },
   { id: 'mercado', name: 'Mercado do Festival', subject: 'Frações', scene: 'mercado', stations: MERCADO, intro: MERCADO_INTRO, ending: MERCADO_ENDING },
 ];

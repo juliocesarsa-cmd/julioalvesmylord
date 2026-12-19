@@ -234,7 +234,75 @@ const C = {
     <g fill="#c9e7ff" opacity=".85"><ellipse cx="72" cy="96" rx="20" ry="12" transform="rotate(-20 72 96)"/><ellipse cx="128" cy="96" rx="20" ry="12" transform="rotate(20 128 96)"/></g>
     <circle cx="100" cy="78" r="16" fill="#3e2c5a"/>
     <g fill="#fff"><circle cx="94" cy="76" r="4"/><circle cx="106" cy="76" r="4"/></g>
-    <path d="M94 64 Q88 50 82 48 M106 64 Q112 50 118 48" stroke="#3e2c5a" stroke-width="3" fill="none"/>`
+    <path d="M94 64 Q88 50 82 48 M106 64 Q112 50 118 48" stroke="#3e2c5a" stroke-width="3" fill="none"/>`,
+  esquilo: () => `
+    <path d="M40 120 Q100 70 160 120 Q130 150 100 146 Q70 150 40 120Z" fill="#c9965e"/>
+    <path d="M150 124 Q190 100 186 60 Q200 100 176 134Z" fill="#b5834f"/>
+    <circle cx="100" cy="98" r="34" fill="#d9a56b"/>
+    <path d="M72 72 L76 52 L90 68Z M128 72 L124 52 L110 68Z" fill="#d9a56b"/>
+    ${eyes(88, 112, 96, 7)}${blush(76, 124, 110)}
+    <ellipse cx="100" cy="112" rx="4" ry="3" fill="#2b2140"/>`,
+  libelula: () => `
+    <rect x="96" y="70" width="8" height="100" rx="4" fill="#e53935"/>
+    <g fill="#c9e7ff" opacity=".8"><ellipse cx="66" cy="84" rx="34" ry="10" transform="rotate(-10 66 84)"/><ellipse cx="134" cy="84" rx="34" ry="10" transform="rotate(10 134 84)"/><ellipse cx="70" cy="104" rx="30" ry="9" transform="rotate(10 70 104)"/><ellipse cx="130" cy="104" rx="30" ry="9" transform="rotate(-10 130 104)"/></g>
+    <circle cx="100" cy="62" r="16" fill="#e53935"/>${eyes(93, 107, 60, 4)}`,
+  cigarra: () => `
+    <ellipse cx="100" cy="118" rx="30" ry="46" fill="#5d7a3a"/>
+    <g fill="#e3f2fd" opacity=".75"><path d="M84 90 Q40 120 60 170 Q90 140 96 96Z"/><path d="M116 90 Q160 120 140 170 Q110 140 104 96Z"/></g>
+    <circle cx="100" cy="76" r="22" fill="#6d8f45"/>${eyes(90, 110, 74, 4.5)}
+    <g fill="#ffd54f"><path d="M150 50 q10 -8 20 0 M156 40 q10 -10 22 -2" stroke="#ffd54f" stroke-width="3" fill="none"/></g>`,
+  arganaz: () => `
+    <path d="M136 140 Q180 130 170 90 Q160 120 136 126Z" fill="#c8b6a6"/>
+    <ellipse cx="100" cy="132" rx="44" ry="32" fill="#e0d2c4"/>
+    <circle cx="72" cy="86" r="12" fill="#e0d2c4"/><circle cx="128" cy="86" r="12" fill="#e0d2c4"/>
+    <circle cx="100" cy="104" r="32" fill="#efe3d6"/>
+    <path d="M84 104 Q88 100 92 104 M108 104 Q112 100 116 104" stroke="#2b2140" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    ${blush(78, 122, 114)}<ellipse cx="100" cy="114" rx="3.5" ry="2.5" fill="#2b2140"/>
+    <text x="140" y="70" font-size="20" fill="#7a6aa8" font-family="Fredoka">z z</text>`,
+  martim: () => `
+    <ellipse cx="100" cy="118" rx="40" ry="34" fill="#ff8a3d"/>
+    <path d="M60 110 Q70 70 110 72 Q150 76 140 112Z" fill="#1e88e5"/>
+    <path d="M130 100 L182 92 L132 112Z" fill="#2b2140"/>
+    <circle cx="112" cy="96" r="7" fill="#fff"/><circle cx="114" cy="96" r="4" fill="#2b2140"/>
+    <path d="M62 120 L30 140 L66 134Z" fill="#1565c0"/>
+    <path d="M90 150 L88 168 M106 150 L108 168" stroke="#e53935" stroke-width="4"/>`,
+  bambu: () => `
+    <rect x="80" y="30" width="40" height="150" rx="12" fill="#8fd18f"/>
+    <rect x="76" y="80" width="48" height="8" rx="4" fill="#5fae6b"/><rect x="76" y="140" width="48" height="8" rx="4" fill="#5fae6b"/>
+    ${eyes(92, 108, 110, 4)}${blush(86, 114, 122)}
+    <path d="M96 124 Q100 128 104 124" stroke="#2b2140" stroke-width="2" fill="none"/>
+    <path d="M120 60 q40 -20 60 0 q-30 6 -60 0Z M80 50 q-40 -20 -56 2 q30 4 56 -2Z" fill="#7cc47f"/>`,
+  princesa: () => `
+    <circle cx="100" cy="100" r="78" fill="#fff6c7" opacity=".55"/>
+    <rect x="84" y="60" width="32" height="130" rx="10" fill="#8fd18f"/>
+    <rect x="80" y="120" width="40" height="7" rx="3" fill="#5fae6b"/>
+    <circle cx="100" cy="96" r="20" fill="#ffe0c7"/>
+    <path d="M80 92 Q82 70 100 70 Q118 70 120 92 Q110 80 100 82 Q90 80 80 92Z" fill="#2b2140"/>
+    ${eyes(93, 107, 98, 3)}
+    <path d="M100 52 A8 8 0 1 0 100 68 A11 11 0 0 1 100 52Z" fill="#ffd66b"/>`,
+  salamandra: () => `
+    <path d="M30 130 Q60 110 100 120 Q150 130 178 104 Q168 140 120 146 Q70 150 30 130Z" fill="#8d6e63"/>
+    <g fill="#6d4c41"><circle cx="80" cy="128" r="5"/><circle cx="110" cy="132" r="4"/><circle cx="140" cy="126" r="5"/></g>
+    <ellipse cx="56" cy="122" rx="30" ry="18" fill="#a1887f"/>
+    <circle cx="44" cy="116" r="3" fill="#2b2140"/><circle cx="64" cy="116" r="3" fill="#2b2140"/>
+    <path d="M40 128 Q54 134 70 128" stroke="#2b2140" stroke-width="2" fill="none"/>
+    <path d="M70 140 L62 158 M130 144 L138 160" stroke="#8d6e63" stroke-width="8" stroke-linecap="round"/>`,
+  serow: () => `
+    <ellipse cx="100" cy="146" rx="44" ry="28" fill="#757575"/>
+    <ellipse cx="100" cy="96" rx="32" ry="36" fill="#9e9e9e"/>
+    <path d="M82 66 L78 44 M118 66 L122 44" stroke="#424242" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="66" cy="84" rx="12" ry="7" fill="#9e9e9e"/><ellipse cx="134" cy="84" rx="12" ry="7" fill="#9e9e9e"/>
+    <ellipse cx="100" cy="116" rx="18" ry="13" fill="#e0e0e0"/>
+    ${eyes(88, 112, 94, 4.5)}<ellipse cx="100" cy="112" rx="5" ry="3.5" fill="#2b2140"/>`,
+  rouxinol: () => `
+    <path d="M30 150 Q100 140 180 156" stroke="#8d6e63" stroke-width="8" fill="none" stroke-linecap="round"/>
+    <g fill="#ffb7cf"><circle cx="160" cy="140" r="8"/><circle cx="44" cy="140" r="7"/></g>
+    <ellipse cx="100" cy="112" rx="38" ry="30" fill="#a5b65a"/>
+    <path d="M66 112 L40 126 L70 122Z" fill="#7f8f3a"/>
+    <circle cx="124" cy="92" r="20" fill="#b6c66a"/>
+    <circle cx="130" cy="88" r="4" fill="#2b2140"/>
+    <path d="M142 92 L156 96 L142 98Z" fill="#5d4037"/>
+    <path d="M150 70 q8 -8 16 0 M156 60 q8 -10 18 -2" stroke="#7a6aa8" stroke-width="3" fill="none"/>`
 };
 
 
@@ -249,6 +317,16 @@ export const CARDS = [
   { id: 'dragao', name: 'Dragão das Nuvens', world: 'lanternas', rare: true, fact: 'Nas lendas japonesas, os dragões moram na água e nas nuvens e trazem a chuva.' },
   { id: 'grou', name: 'Grou da Neblina', world: 'lanternas', rare: true, fact: 'No Japão, o grou é símbolo de vida longa, e muita gente dobra grous de papel em origami.' },
   { id: 'coelho', name: 'Coelho da Lua', world: 'lanternas', rare: true, fact: 'No Japão contam que, olhando a lua cheia, dá pra ver um coelho fazendo bolinhos de arroz.' },
+  { id: 'esquilo', world: 'bambus', name: 'Esquilo Planador', rare: false, fact: 'No Japão vive um esquilo voador que plana de árvore em árvore usando uma pele entre as patinhas.' },
+  { id: 'libelula', world: 'bambus', name: 'Libélula Vermelha', rare: false, fact: 'No outono japonês aparecem muitas libélulas vermelhas, e existe até uma canção infantil famosa sobre elas.' },
+  { id: 'cigarra', world: 'bambus', name: 'Cigarra Cantora', rare: false, fact: 'No verão do Japão, o canto das cigarras é tão forte que vira o som da estação.' },
+  { id: 'arganaz', world: 'bambus', name: 'Arganaz Dorminhoco', rare: false, fact: 'Nas montanhas do Japão vive um roedor pequenininho que dorme o inverno inteiro.' },
+  { id: 'martim', world: 'bambus', name: 'Martim-Pescador', rare: false, fact: 'O martim-pescador mergulha rapidinho na água para pegar peixinhos.' },
+  { id: 'bambu', world: 'bambus', name: 'Espírito do Bambu', rare: false, fact: 'Na nossa história, ele cuida da floresta e cresce um pouquinho a cada letra bem escrita.' },
+  { id: 'princesa', world: 'bambus', name: 'Pequena do Bambu Brilhante', rare: true, fact: 'Um conto japonês muito antigo fala de uma menina encontrada dentro de um bambu que brilhava, e que no fim volta para a lua.' },
+  { id: 'salamandra', world: 'bambus', name: 'Salamandra Gigante', rare: true, fact: 'A salamandra-gigante-do-japão é uma das maiores salamandras do mundo e pode passar de um metro.' },
+  { id: 'serow', world: 'bambus', name: 'Cabrito da Montanha', rare: true, fact: 'Nas montanhas do Japão vive um animal parecido com uma cabra, que é protegido por lei.' },
+  { id: 'rouxinol', world: 'bambus', name: 'Rouxinol da Primavera', rare: true, fact: 'No Japão, o canto de um passarinho verde-oliva é um dos sinais de que a primavera chegou.' },
   { id: 'mochi', world: 'mercado', name: 'Bolinho da Sorte', rare: false, fact: 'No Japão, bolinhos de arroz macios são comidos em festas, principalmente no Ano-Novo.' },
   { id: 'kappa', world: 'mercado', name: 'Duende do Riacho', rare: false, fact: 'Nas lendas japonesas, existe um duende dos rios com um pratinho de água no alto da cabeça.' },
   { id: 'baku', world: 'mercado', name: 'Comedor de Pesadelos', rare: false, fact: 'Uma lenda antiga fala de uma criatura que come os pesadelos das pessoas enquanto elas dormem.' },
@@ -296,7 +374,7 @@ export function mapSVG(lit = [], scene = 'lanternas') {
     <g fill="#ffd6e4"><circle cx="-10" cy="-96" r="12"/><circle cx="24" cy="-100" r="10"/></g></g>`;
   return `<svg viewBox="0 0 1000 700" class="map" role="img" aria-label="Mapa do Bairro das Lanternas">
   <defs>
-    ${scene === 'mercado' ? '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a78"/><stop offset=".55" stop-color="#c2508a"/><stop offset="1" stop-color="#ffa36c"/></linearGradient>' : '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1440"/><stop offset=".6" stop-color="#3d2a6e"/><stop offset="1" stop-color="#6b4a8f"/></linearGradient>'}
+    ${scene === 'bambus' ? '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2a3a"/><stop offset=".6" stop-color="#1f4f4a"/><stop offset="1" stop-color="#3d7a5c"/></linearGradient>' : scene === 'mercado' ? '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2a78"/><stop offset=".55" stop-color="#c2508a"/><stop offset="1" stop-color="#ffa36c"/></linearGradient>' : '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1440"/><stop offset=".6" stop-color="#3d2a6e"/><stop offset="1" stop-color="#6b4a8f"/></linearGradient>'}
     <radialGradient id="glow"><stop offset="0" stop-color="#ffe6a0" stop-opacity=".9"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient>
     <radialGradient id="moonglow"><stop offset=".4" stop-color="#fff6d0" stop-opacity=".5"/><stop offset="1" stop-color="#fff6d0" stop-opacity="0"/></radialGradient>
   </defs>
@@ -304,7 +382,11 @@ export function mapSVG(lit = [], scene = 'lanternas') {
   ${stars}
   <circle cx="860" cy="90" r="110" fill="url(#moonglow)"/>
   <path d="M880 40 A55 55 0 1 0 880 150 A72 72 0 0 1 880 40Z" fill="#fff3c4"/>
-${scene === 'mercado' ? `  <path d="M0 430 Q250 360 500 410 T1000 390 L1000 700 L0 700Z" fill="#5a2f6e"/>
+${scene === 'bambus' ? `  <path d="M0 440 Q250 380 500 430 T1000 410 L1000 700 L0 700Z" fill="#1d4a3a"/>
+  ${[30, 95, 470, 545, 905, 960, 700].map((x, i) => `<g><rect x="${x}" y="${i % 2 ? 40 : 0}" width="${18 + (i % 3) * 4}" height="${700}" fill="${i % 2 ? '#5fae6b' : '#4c9a5a'}"/>${[1, 2, 3, 4, 5, 6].map((k) => `<rect x="${x - 2}" y="${(i % 2 ? 40 : 0) + k * 105}" width="${22 + (i % 3) * 4 + 4}" height="6" rx="3" fill="#2f6f3e"/>`).join('')}<path d="M${x + 10} ${150 + i * 30} q40 -20 70 -6 q-40 4 -70 6Z M${x + 10} ${300 + i * 20} q-40 -20 -66 -2 q36 4 66 2Z" fill="#7cc47f"/></g>`).join('')}
+  <g transform="translate(760 520)"><path d="M-70 0 H70 L52 -34 H-52Z" fill="#8d3b3b"/><rect x="-50" y="0" width="100" height="80" fill="#c9a27a"/><rect x="-14" y="30" width="28" height="50" fill="#ffd27a"/></g>
+  <ellipse cx="600" cy="650" rx="240" ry="34" fill="#2e86c1" opacity=".45"/>
+` : scene === 'mercado' ? `  <path d="M0 430 Q250 360 500 410 T1000 390 L1000 700 L0 700Z" fill="#5a2f6e"/>
   ${[[10, 430, '#e53935'], [470, 545, '#1e88e5'], [690, 455, '#43a047'], [850, 570, '#8e24aa']].map(([x, y, c]) => `<g transform="translate(${x} ${y})">
     <rect x="0" y="30" width="150" height="90" fill="#f5e1c8"/><rect x="20" y="60" width="110" height="34" fill="#c9a27a"/>
     <path d="M-10 30 L160 30 L150 0 L0 0Z" fill="${c}"/>${[0, 1, 2, 3, 4].map((k) => `<path d="M${k * 32} 30 Q${k * 32 + 16} 46 ${k * 32 + 32} 30Z" fill="${k % 2 ? '#fff' : c}"/>`).join('')}
