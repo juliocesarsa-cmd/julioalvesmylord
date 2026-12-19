@@ -12,7 +12,7 @@ const eyes = (x1, x2, y, r = 5) =>
   `<g fill="#fff"><circle cx="${x1 + r * 0.35}" cy="${y - r * 0.45}" r="${r * 0.38}"/><circle cx="${x2 + r * 0.35}" cy="${y - r * 0.45}" r="${r * 0.38}"/></g>`;
 const blush = (x1, x2, y) => `<g fill="#ff8fab" opacity=".55"><ellipse cx="${x1}" cy="${y}" rx="7" ry="4"/><ellipse cx="${x2}" cy="${y}" rx="7" ry="4"/></g>`;
 
-// Heroína: guardiã com broche de lua crescente, capa de estrelas e rabo de cavalo lateral.
+// Heroína: guardiã loira de óculos verdes, com broche de lua crescente, capa de estrelas e rabo de cavalo lateral.
 export function heroine(o = OUTFITS[0], size = 160) {
   return `<svg viewBox="0 0 200 240" width="${size}" height="${size * 1.2}" role="img" aria-label="Guardiã da Lua Crescente">
   <path d="M60 120 Q40 200 30 228 L170 228 Q160 200 140 120Z" fill="${o.dark}" opacity=".9"/>
@@ -23,12 +23,15 @@ export function heroine(o = OUTFITS[0], size = 160) {
   <circle cx="100" cy="152" r="9" fill="#ffd66b" stroke="#e0a526" stroke-width="2"/>
   <path d="M101 145 A7 7 0 1 0 101 159 A9 9 0 0 1 101 145Z" fill="#fff6d0"/>
   <rect x="84" y="220" width="10" height="16" rx="4" fill="#ffe0c7"/><rect x="106" y="220" width="10" height="16" rx="4" fill="#ffe0c7"/>
-  <path d="M150 70 Q190 90 176 150 Q170 120 152 108Z" fill="#3b2b55"/>
-  <circle cx="100" cy="82" r="48" fill="#3b2b55"/>
+  <path d="M150 70 Q190 90 176 150 Q170 120 152 108Z" fill="#f2c94c" stroke="#d9a62e" stroke-width="2"/>
+  <circle cx="100" cy="82" r="48" fill="#f2c94c" stroke="#d9a62e" stroke-width="2"/>
   <ellipse cx="100" cy="92" rx="38" ry="36" fill="#ffe0c7"/>
-  <path d="M58 86 Q62 40 100 36 Q140 38 144 84 Q128 60 104 58 Q86 72 60 88Z" fill="#3b2b55"/>
-  <path d="M146 60 A10 10 0 1 0 146 80 A13 13 0 0 1 146 60Z" fill="#ffd66b"/>
-  ${eyes(85, 115, 96, 6)}${blush(74, 126, 110)}
+  <path d="M58 86 Q62 40 100 36 Q140 38 144 84 Q128 60 104 58 Q86 72 60 88Z" fill="#f2c94c"/>
+  <path d="M78 52 Q92 46 104 58 M112 50 Q126 52 136 66" stroke="#d9a62e" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M146 60 A10 10 0 1 0 146 80 A13 13 0 0 1 146 60Z" fill="#e8578a"/>
+  ${eyes(85, 115, 96, 6)}${blush(74, 126, 112)}
+  <g fill="rgba(200,240,210,.18)" stroke="#2e9e5b" stroke-width="3.5"><rect x="70" y="84" width="28" height="24" rx="9"/><rect x="102" y="84" width="28" height="24" rx="9"/></g>
+  <path d="M98 93 Q100 90 102 93 M70 92 L62 90 M130 92 L138 90" stroke="#2e9e5b" stroke-width="3" fill="none" stroke-linecap="round"/>
   <path d="M94 114 Q100 119 106 114" stroke="#b2496b" stroke-width="2.5" fill="none" stroke-linecap="round"/>
   <path d="M60 140 Q50 170 58 190" stroke="${o.main}" stroke-width="12" stroke-linecap="round" fill="none"/>
   <path d="M140 140 Q152 160 160 150" stroke="${o.main}" stroke-width="12" stroke-linecap="round" fill="none"/>
