@@ -56,7 +56,7 @@ export const STATIONS = [
   },
 ];
 
-export const ENDING = 'Capítulo 1 completo! Mas a Faísca viu o Sopro do Avesso voando para a Floresta dos Bambus... O Capítulo 2 vem aí!';
+export const ENDING = 'Capítulo 1 completo! Você venceu o Sopro do Avesso, e ele fugiu voando para a Floresta dos Bambus. O Capítulo 2 está aberto!';
 
 export const PRAISE = ['Isso!', 'Muito bem!', 'Que traço lindo!', 'Arrasou!', 'Brilhou!', 'Perfeito!'];
 
@@ -133,7 +133,7 @@ export const fracName = ([n, d]) => `${NUM[n]} ${DEN[d][n === 1 ? 0 : 1]}`;
 
 
 
-// ---------- Capítulo 2: Floresta dos Bambus (letra bastão maiúscula) ----------
+// ---------- Capítulo 2: Floresta dos Bambus (letra cursiva) ----------
 export const BAMBUS_INTRO = [
   'O Sopro do Avesso fugiu para a Floresta dos Bambus! Lá, as placas são escritas com letras pequenas, e os nomes começam com letra grande, igualzinho na escola.',
   'Ele trocou o b pelo d em todas as placas da floresta. A placa da bola agora diz dola, e a do dedo diz bedo!',
@@ -170,12 +170,12 @@ export const BAMBUS = [
   },
   {
     id: 'b-templo', name: 'Templo da Lua', type: 'word', card: 'bambu',
-    story: 'No Templo da Lua, as placas estão em branco. Escute a palavra e escreva ela inteira, uma letra em cada quadradinho. Nome de gente começa com letra grande!',
+    story: 'No Templo da Lua, as placas estão em branco. Escute a palavra e escreva ela inteira, com as letras emendadas, como no caderno. Nome de gente começa com letra grande!',
     done: 'As placas brilharam com as suas letras! O Espírito do Bambu fez uma reverência.',
     words: ['bola', 'dado', 'mala', 'dedo', 'Bia', 'Davi'],
   },
 ];
-export const BAMBUS_ENDING = 'Capítulo 2 completo! O Sopro do Avesso fugiu de novo... dessa vez para o Porto dos Barcos. Mas essa é outra história!';
+export const BAMBUS_ENDING = 'Capítulo 2 completo! O Sopro do Avesso perdeu a força e fugiu para o Porto dos Barcos. O Capítulo 3 está aberto!';
 
 // ---------- Capítulo 3: Porto dos Barcos (palavras inteiras) ----------
 export const PORTO_INTRO = [
@@ -197,7 +197,7 @@ export const PORTO = [
   },
   {
     id: 'p-farol', name: 'Farol Piscante', type: 'word', card: 'caranguejo',
-    story: 'O farol esqueceu as palavras. Escute e escreva cada uma inteirinha, uma letra em cada quadradinho.',
+    story: 'O farol esqueceu as palavras. Escute e escreva cada uma inteirinha, com as letras emendadas.',
     done: 'O farol parou de piscar à toa e iluminou o mar. Um caranguejo pernalonga acenou com as garras!',
     words: ['pato', 'bolo', 'pipa', 'barco', 'pedra', 'Pedro'],
   },
@@ -219,7 +219,7 @@ export const PORTO = [
     words: ['sapo', 'mesa', 'zebra', 'janela', 'Nina', 'Jade'],
   },
 ];
-export const PORTO_ENDING = 'Capítulo 3 completo! Do alto do farol dá pra ver uma ilha brilhando no meio do mar. É pra lá que o Sopro do Avesso fugiu!';
+export const PORTO_ENDING = 'Capítulo 3 completo! Do alto do farol dá pra ver uma ilha brilhando no meio do mar. É pra lá que o Sopro do Avesso fugiu! O Capítulo 4 está aberto.';
 
 // ---------- Capítulo 4: Ilha das Estrelas (frases) ----------
 export const ILHA_INTRO = [
@@ -253,7 +253,7 @@ export const ILHA = [
   },
   {
     id: 'i-santuario', name: 'Santuário da Ilha', type: 'word', card: 'tecela',
-    story: 'No Santuário da Ilha, as palavras são mais compridas. Escute com calma e escreva sílaba por sílaba.',
+    story: 'No Santuário da Ilha, as palavras são mais compridas. Escute com calma e escreva devagar, emendando as letras.',
     done: 'As palavras subiram pro céu e viraram uma ponte de estrelas.',
     words: ['boneca', 'pipoca', 'sapato', 'madeira', 'abacate', 'Gigi'],
   },
@@ -264,34 +264,30 @@ export const ILHA = [
     sentences: ['A lua brilha.', 'Gigi ama o mar.', 'O Sopro fugiu.', 'Todo dia tem lua.'],
   },
 ];
-export const ILHA_ENDING = 'O Sopro do Avesso apareceu, envergonhado: — Eu só queria brincar com as letras... Agora o céu brilha de novo, e ele virou seu amigo. Fim da grande aventura! Mas as cartas raras continuam escondidas pelos mapas...';
+export const ILHA_ENDING = 'Você venceu o chefão final! O Sopro do Avesso apareceu, envergonhado: — Eu só queria brincar com as letras... Agora o céu brilha de novo, e ele virou seu amigo. Fim da grande aventura! Mas as cartas raras continuam escondidas pelos mapas...';
 
 // ---------- Chefões: um no fim de cada capítulo de escrita ----------
 // Ela pode tentar quantas vezes quiser; cada palavra vencida fica guardada.
 export const BOSSES = {
   lanternas: {
     name: 'Chefão: Sopro do Avesso',
-    story: 'O Sopro do Avesso apareceu no fim do bairro! Ele só vai embora se você escrever as palavras dele, uma letra em cada quadradinho. Pode tentar quantas vezes quiser.',
+    story: 'O Sopro do Avesso apareceu no fim do bairro! Ele só vai embora se você escrever as palavras dele, com as letras emendadas. Pode tentar quantas vezes quiser.',
     words: ['bola', 'dado', 'pipa'],
-    done: 'O Sopro do Avesso perdeu a força e fugiu pra Floresta dos Bambus! O caminho pro próximo capítulo está aberto.',
   },
   bambus: {
     name: 'Chefão: Sopro do Avesso',
     story: 'O Sopro do Avesso se escondeu atrás dos bambus. Escreva as palavras pra ele perder a força. Lembre: nome começa com letra grande!',
     words: ['bode', 'mala', 'Davi'],
-    done: 'O Sopro do Avesso saiu voando pro mar! O Porto dos Barcos está esperando por você.',
   },
   porto: {
     name: 'Chefão: Sopro do Avesso',
     story: 'O Sopro do Avesso subiu no farol e está soprando as palavras pra longe. Escreva cada uma bem direitinho!',
     words: ['barco', 'pedra', 'janela'],
-    done: 'O Sopro do Avesso fugiu pra Ilha das Estrelas! Agora você pode ir atrás dele.',
   },
   ilha: {
     name: 'Chefão final: Sopro do Avesso',
     story: 'É a batalha final! O Sopro do Avesso está no topo do céu. Escreva as palavras mágicas pra devolver todo o brilho às estrelas.',
     words: ['cometa', 'planeta', 'Gigi'],
-    done: 'Você venceu o chefão final! O Sopro do Avesso pediu desculpas, e agora vocês são amigos.',
   },
 };
 

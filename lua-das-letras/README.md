@@ -1,7 +1,7 @@
 # Lua das Letras
 
 Jogo de treino de escrita para iPad com Apple Pencil, feito para uso em casa.
-Ele treina letra bastão como na escola: minúscula, com maiúscula no começo da frase e nos nomes.
+Ele treina **letra cursiva**, como no caderno: minúscula, com maiúscula cursiva no começo da frase e nos nomes. As palavras e frases são escritas com as letras emendadas, numa faixa só da pauta.
 O foco são as trocas b/d, p/b e m/n e as letras espelhadas.
 
 ## Aventuras
@@ -18,7 +18,9 @@ O foco são as trocas b/d, p/b e m/n e as letras espelhadas.
 
 ## Limites conhecidos
 
-- O reconhecimento das letras foi testado só com traços gerados no computador, não com a letra real de uma criança.
+- O reconhecimento foi testado só com traços gerados no computador, não com a letra real de uma criança. Letra cursiva de verdade varia muito mais.
+- Na palavra emendada, o jogo compara a escrita com a palavra certa e com as "vizinhas" que surgem de uma troca (b/d, p/b, p/q, m/n) ou de uma letra esquecida. Ele diz qual letra trocou quando a vizinha fica bem mais parecida; nos outros casos só consegue dizer qual letra ficou mais diferente. Trocas entre u e n não são apontadas.
+- Os modelos das letras cursivas foram desenhados à mão para o jogo, a partir de uma fonte cursiva escolar (Playwrite BR). Podem ser diferentes do modelo da escola dela.
 - A ordem dos traços e as dicas de som são as mais comuns; vale conferir com a psicopedagoga.
 - Os textos das cartas não foram conferidos em fonte primária.
 
@@ -26,11 +28,13 @@ O foco são as trocas b/d, p/b e m/n e as letras espelhadas.
 
 HTML, CSS e JavaScript puros, sem build. Para rodar no computador, use `python3 -m http.server` dentro desta pasta.
 
-- `js/letters.js`: forma das letras, avaliação do traçado e o classificador que lê b/d/p/q e m/n.
+- `js/cursive.js`: modelo das letras cursivas (minúsculas e maiúsculas) e montagem da palavra emendada.
+- `js/letters.js`: dicas das letras, avaliação do traçado, conferência da letra sozinha e da palavra emendada.
+- `js/recognizer.js`: reconhecedor das letras sozinhas e dos números.
 - `js/pad.js`: área de escrita (pauta, guias e captura da caneta). Quando a Pencil é detectada, ignora o toque da mão.
 - `js/content.js`: história, estações e palavras do ditado.
 - `js/art.js`: ilustrações originais em SVG.
 - `js/services.js`: voz, salvamento e tempo de uso.
 - `js/main.js`: telas e fluxo do jogo.
 
-A ordem dos traços das letras segue o jeito mais comum de ensinar. Pode ser ajustada em `js/letters.js` para bater com o que a psicopedagoga ensina.
+A ordem dos traços das letras segue o jeito mais comum de ensinar. Pode ser ajustada em `js/cursive.js` para bater com o que a psicopedagoga ensina.

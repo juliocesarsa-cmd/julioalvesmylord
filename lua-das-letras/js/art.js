@@ -2,7 +2,7 @@
 // Inspiradas no folclore japonês, sem personagens de nenhuma marca.
 
 export const OUTFITS = [
-  { name: 'Rosa sakura', main: '#f48fb1', dark: '#c2185b', light: '#fde2ec' },
+  { name: 'Rosa cerejeira', main: '#f48fb1', dark: '#c2185b', light: '#fde2ec' },
   { name: 'Lilás do luar', main: '#b39ddb', dark: '#6a4fb3', light: '#ede7f6' },
   { name: 'Azul da noite', main: '#81c4ef', dark: '#2a6fb0', light: '#e1f2fc' },
 ];
@@ -419,7 +419,7 @@ export const CARDS = [
   { id: 'gato', name: 'Gato da Sorte', world: 'lanternas', rare: false, fact: 'No Japão, estátuas de gatinho acenando com a patinha ficam em lojas e restaurantes para trazer boa sorte.' },
   { id: 'guaxinim', name: 'Guaxinim do Templo', world: 'lanternas', rare: true, fact: 'Ele é inspirado num animal de verdade do Japão, parecido com um guaxinim. Nas lendas, adora pregar peças.' },
   { id: 'dragao', name: 'Dragão das Nuvens', world: 'lanternas', rare: true, fact: 'Nas lendas japonesas, os dragões moram na água e nas nuvens e trazem a chuva.' },
-  { id: 'grou', name: 'Grou da Neblina', world: 'lanternas', rare: true, fact: 'No Japão, o grou é símbolo de vida longa, e muita gente dobra grous de papel em origami.' },
+  { id: 'grou', name: 'Grou da Neblina', world: 'lanternas', rare: true, fact: 'No Japão, o grou é símbolo de vida longa, e muita gente faz grous de papel com dobradura.' },
   { id: 'coelho', name: 'Coelho da Lua', world: 'lanternas', rare: true, fact: 'No Japão contam que, olhando a lua cheia, dá pra ver um coelho fazendo bolinhos de arroz.' },
   { id: 'esquilo', world: 'bambus', name: 'Esquilo Planador', rare: false, fact: 'No Japão vive um esquilo voador que plana de árvore em árvore usando uma pele entre as patinhas.' },
   { id: 'libelula', world: 'bambus', name: 'Libélula Vermelha', rare: false, fact: 'No outono japonês aparecem muitas libélulas vermelhas, e existe até uma canção infantil famosa sobre elas.' },
@@ -435,7 +435,7 @@ export const CARDS = [
   { id: 'kappa', world: 'mercado', name: 'Duende do Riacho', rare: false, fact: 'Nas lendas japonesas, existe um duende dos rios com um pratinho de água no alto da cabeça.' },
   { id: 'baku', world: 'mercado', name: 'Comedor de Pesadelos', rare: false, fact: 'Uma lenda antiga fala de uma criatura que come os pesadelos das pessoas enquanto elas dormem.' },
   { id: 'shisa', world: 'mercado', name: 'Leãozinho Guardião', rare: false, fact: 'Em Okinawa, no sul do Japão, estátuas de leão-cachorro ficam nos telhados e portões para proteger as casas.' },
-  { id: 'daruma', world: 'mercado', name: 'Boneco da Persistência', rare: false, fact: 'No Japão, quem faz um pedido pinta um olho do boneco Daruma; quando o pedido se realiza, pinta o outro.' },
+  { id: 'daruma', world: 'mercado', name: 'Boneco da Persistência', rare: false, fact: 'No Japão, quem faz um pedido pinta um olho de um boneco redondinho; quando o pedido se realiza, pinta o outro.' },
   { id: 'peixedoce', world: 'mercado', name: 'Peixinho de Doce', rare: false, fact: 'No Japão existe um bolinho em forma de peixe, recheado com doce de feijão.' },
   { id: 'sapo', world: 'mercado', name: 'Sapinho da Volta', rare: true, fact: 'Em japonês, a palavra sapo soa igual a voltar. Por isso, há amuletos de sapo para quem viaja voltar bem pra casa.' },
   { id: 'cervo', world: 'mercado', name: 'Cervo do Parque', rare: true, fact: 'Na cidade de Nara, no Japão, os cervos andam soltos pelo parque e alguns até se curvam para os visitantes.' },
@@ -454,7 +454,7 @@ export const CARDS = [
   { id: 'ermitao', world: 'ilha', name: 'Caranguejo-ermitão', rare: false, fact: 'O caranguejo-ermitão mora numa concha emprestada e troca de casa quando cresce.' },
   { id: 'estrela', world: 'ilha', name: 'Estrela-do-mar', rare: false, fact: 'Muitas estrelas-do-mar conseguem fazer crescer de novo um braço que perderam.' },
   { id: 'guardachuva', world: 'ilha', name: 'Guarda-chuva Saltitante', rare: false, fact: 'Uma lenda japonesa conta que objetos muito antigos, como guarda-chuvas, ganham vida depois de cem anos.' },
-  { id: 'tecela', world: 'ilha', name: 'Estrela Tecelã', rare: false, fact: 'No festival Tanabata, em julho, as pessoas no Japão escrevem desejos em papeizinhos e penduram em galhos de bambu.' },
+  { id: 'tecela', world: 'ilha', name: 'Estrela Tecelã', rare: false, fact: 'Na Festa das Estrelas, em julho, as pessoas no Japão escrevem desejos em papeizinhos e penduram em galhos de bambu.' },
   { id: 'golfinho', world: 'ilha', name: 'Golfinho Saltador', rare: false, fact: 'O golfinho dorme com metade do cérebro de cada vez, pra continuar nadando e respirando.' },
   { id: 'peixelua', world: 'ilha', name: 'Peixe-lua', rare: true, fact: 'O peixe-lua é um dos peixes com espinha mais pesados do mundo e adora tomar sol perto da superfície.' },
   { id: 'sopro', world: 'ilha', name: 'Sopro do Avesso, agora amigo', rare: true, fact: 'Da história do jogo: ele só queria brincar. Agora ajuda a lembrar pra que lado cada letra olha.' },

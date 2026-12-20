@@ -74,7 +74,7 @@ function paint(ctx, it, next) {
   };
   ctx.$('#clear').onclick = () => { painted.clear(); redraw(); };
   ctx.$('#help').onclick = () => ctx.speak(`A fração ${name} quer dizer: o inteiro foi dividido em ${d} pedaços iguais, e você pinta ${n}.`, { force: true });
-  ctx.$('#done').onclick = async () => {
+  ctx.$('#done').onclick = ctx.once(async () => {
     const s = ctx.stat('frac-pintar'); s.tries++; tries++;
     if (painted.size === n) {
       s.ok++; const p = ctx.pick(ctx.PRAISE);
@@ -92,7 +92,7 @@ function paint(ctx, it, next) {
     }
     ctx.feedback(`<b>Quase!</b> <span>${tip}</span>`, 'soft');
     ctx.speak(tip.replace(/<[^>]+>/g, ''));
-  };
+  });
 }
 
 function writeFrac(ctx, it, next) {
@@ -106,15 +106,15 @@ function writeFrac(ctx, it, next) {
       <div class="frac-pads"><div class="pad small" id="padN"></div><div class="frac-line"></div><div class="pad small" id="padD"></div></div>
     </div></div>`;
   ctx.speak(it.type === 'story' ? it.t : 'Que fração está pintada? Escreva em cima os pedaços pintados, e embaixo o total de pedaços.');
-  const pn = createPad(ctx.$('#padN'), [{ type: 'letter', key: String(n), box: true, active: true, mode: 'none' }], { rows: 2 });
-  const pd = createPad(ctx.$('#padD'), [{ type: 'letter', key: String(d), box: true, active: true, mode: 'none' }], { rows: 2 });
+  const pn = createPad(ctx.$('#padN'), [{ type: 'letter', key: String(n), box: true, active: true, mode: 'none', width: 1.3 }], { rows: 2 });
+  const pd = createPad(ctx.$('#padD'), [{ type: 'letter', key: String(d), box: true, active: true, mode: 'none', width: 1.3 }], { rows: 2 });
   ctx.addPad(pn); ctx.addPad(pd);
   ctx.$('#clear').onclick = () => { pn.clear(); pd.clear(); };
-  ctx.$('#help').onclick = async () => {
+  ctx.$('#help').onclick = ctx.once(async () => {
     ctx.speak(`Conte os pedaços pintados: ${n}. Agora conte todos os pedaços: ${d}.`, { force: true });
     pn.clear(); pd.clear(); await pn.demo(String(n)); await pd.demo(String(d));
-  };
-  ctx.$('#done').onclick = async () => {
+  });
+  ctx.$('#done').onclick = ctx.once(async () => {
     if (!pn.hasInk() || !pd.hasInk()) { ctx.feedback('Escreva os dois números: em cima e embaixo.'); return; }
     const rn = check(pn.strokes, String(n), 'digit'), rd = check(pd.strokes, String(d), 'digit');
     const s = ctx.stat('frac-escrever'); s.tries++; tries++;
@@ -142,7 +142,7 @@ function writeFrac(ctx, it, next) {
     ctx.feedback(`<b>Quase!</b> <span>${tip}</span>`, 'soft');
     ctx.speak(tip);
     pn.clear(); pd.clear();
-  };
+  });
 }
 
 function compare(ctx, it, next) {
@@ -157,7 +157,7 @@ function compare(ctx, it, next) {
   ctx.$('#help').onclick = () => ctx.speak(a[1] === b[1]
     ? `As duas foram divididas em ${a[1]} pedaços. Quem tem mais pedaços pintados é maior.`
     : 'Quando o inteiro é dividido em mais pedaços, cada pedaço fica menor. Compare o tamanho da parte pintada.', { force: true });
-  ctx.$('.cmp-row').onclick = async (e) => {
+  ctx.$('.cmp-row').onclick = ctx.once(async (e) => {
     const btn = e.target.closest('.cmp'); if (!btn) return;
     const s = ctx.stat('frac-comparar'); s.tries++; tries++;
     if (+btn.dataset.i === big) {
@@ -179,6 +179,6 @@ function compare(ctx, it, next) {
     }
     ctx.feedback(`<b>Quase!</b> <span>${tip}</span>`, 'soft');
     ctx.speak(tip);
-  };
+  });
 }
 const app = () => document.getElementById('app');

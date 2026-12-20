@@ -1,8 +1,9 @@
-// Reconhecedor de letras maiúsculas e números, no estilo "$P" (nuvem de pontos):
+// Reconhecedor de letras cursivas (minúsculas e maiúsculas) e números, no estilo "$P" (nuvem de pontos):
 // compara o desenho com modelos depois de normalizar tamanho e posição.
 // Os modelos saem de glyphs.js, com pequenas variações, mais as versões espelhadas
 // (marcadas com "~") para perceber quando a criança vira a letra.
-import { UPPER, DIGITS, MIRRORABLE, LOWER, MIRRORABLE_LOWER } from './glyphs.js';
+import { DIGITS, MIRRORABLE } from './glyphs.js';
+import { CURSIVE_LOWER, CURSIVE_UPPER, CURSIVE_MIRRORABLE } from './cursive.js';
 
 const N = 40;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -85,28 +86,61 @@ const zoneOf = (strokes) => {
   return { asc: Math.min(...ys) < 0.65, desc: Math.max(...ys) > 2.4 };
 };
 
-function buildSet(glyphs, mirrorable = MIRRORABLE) {
+// Na cursiva, a letra sozinha pode vir com ou sem a "entrada" (subida do chão)
+// e com ou sem a "saída" (voltinha pra frente). Os modelos levam as duas formas.
+const trimEntry = (strokes) => {
+  const s = strokes[0];
+  if (s[0][1] < 1.85) return null;
+  let k = 0;
+  while (k < s.length - 2 && s[k][1] > 1.35) k++;
+  return k > 1 ? [s.slice(k), ...strokes.slice(1)] : null;
+};
+const trimExit = (strokes) => {
+  const s = strokes[0];
+  let j = s.length - 1;
+  while (j > 0 && s[j][1] < 1.9) j--;
+  return j < s.length - 2 && j >= s.length - 14 ? [s.slice(0, j + 1), ...strokes.slice(1)] : null;
+};
+const forms = (strokes, cursive) => {
+  if (!cursive) return [strokes];
+  const a = trimEntry(strokes), b = trimExit(strokes), ab = a && trimExit(a);
+  return [strokes, a, b, ab].filter(Boolean);
+};
+
+function buildSet(glyphs, mirrorable = MIRRORABLE, cursive = false) {
   const T = [];
   for (const [ch, strokes] of Object.entries(glyphs)) {
     const zone = zoneOf(strokes);
-    for (const v of variants(strokes)) T.push({ ch, mirrored: false, zone, pts: normalize(resampleCloud(v)) });
-    if (mirrorable.has(ch)) for (const v of variants(mirror(strokes))) T.push({ ch, mirrored: true, zone, pts: normalize(resampleCloud(v)) });
+    for (const f of forms(strokes, cursive)) {
+      for (const v of variants(f)) T.push({ ch, mirrored: false, zone, pts: normalize(resampleCloud(v)) });
+      if (mirrorable.has(ch)) for (const v of variants(mirror(f))) T.push({ ch, mirrored: true, zone, pts: normalize(resampleCloud(v)) });
+    }
   }
   return T;
 }
 
 let LETTER_SET = null, DIGIT_SET = null, LOWER_SET = null;
 const sets = () => {
-  LETTER_SET ||= buildSet(UPPER);
+  LETTER_SET ||= buildSet(CURSIVE_UPPER, CURSIVE_MIRRORABLE, true);
   DIGIT_SET ||= buildSet(DIGITS);
-  LOWER_SET ||= buildSet(LOWER, MIRRORABLE_LOWER);
+  LOWER_SET ||= buildSet(CURSIVE_LOWER, CURSIVE_MIRRORABLE, true);
 };
 
 // Um toque só (o pingo do i) vira um tracinho, para não sumir.
 const usable = (strokes) => strokes.filter((s) => s.length).map((s) => (s.length > 1 ? s : [s[0], [s[0][0] + 0.02, s[0][1] + 0.02]]));
 
 // Devolve a lista de candidatos ordenada: [{ch, mirrored, score}], score menor = mais parecido.
+// Guarda as últimas leituras: a mesma letra costuma ser lida mais de uma vez seguida.
+const memo = new Map();
 export function rank(strokes, kind = 'letter') {
+  const key = kind + JSON.stringify(strokes);
+  if (memo.has(key)) return memo.get(key);
+  const out = rankNow(strokes, kind);
+  if (memo.size > 8) memo.delete(memo.keys().next().value);
+  memo.set(key, out);
+  return out;
+}
+function rankNow(strokes, kind) {
   sets();
   const s = usable(strokes);
   if (!s.length) return [];

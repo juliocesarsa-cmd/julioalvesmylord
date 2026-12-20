@@ -1,11 +1,12 @@
 // Área de escrita: pauta colorida, guias da letra e captura da caneta.
 // rows: 3 = pauta completa (céu, casa, porão) para minúsculas;
-//       2 = céu e casa, para maiúsculas e números (letra bastão).
+//       2 = céu e casa, para maiúsculas e números.
 // Os traços ficam guardados em unidades da pauta, em coordenadas globais,
 // e são divididos entre as células (quadradinhos) pela posição.
 import { getGlyph } from './letters.js';
 
-const LETTER_FONT = '"Andika", "Comic Sans MS", system-ui, sans-serif';
+// Letras impressas na pauta: cursiva escolar (Playwrite BR), como no caderno.
+const LETTER_FONT = '"Playwrite BR", "Andika", cursive';
 
 export function createPad(host, cells, { rows = 3 } = {}) {
   host.innerHTML = '<canvas class="base"></canvas><canvas class="ink"></canvas>';
@@ -18,6 +19,7 @@ export function createPad(host, cells, { rows = 3 } = {}) {
   let current = null;
   let penSeen = false;
   let anim = null;
+  let dead = false;
   const activeIndex = () => Math.max(0, layout.findIndex((c) => c.active));
   const writable = () => layout.filter((c) => c.type !== 'text');
 
@@ -112,7 +114,7 @@ export function createPad(host, cells, { rows = 3 } = {}) {
         bctx.beginPath();
         s.forEach((p, i) => { const [x, y] = P(p); i ? bctx.lineTo(x, y) : bctx.moveTo(x, y); });
         bctx.lineCap = 'round'; bctx.lineJoin = 'round';
-        if (guided) { bctx.strokeStyle = 'rgba(255,200,90,.45)'; bctx.lineWidth = u * 0.28 * dpr; bctx.setLineDash([]); }
+        if (guided) { bctx.strokeStyle = 'rgba(255,200,90,.45)'; bctx.lineWidth = u * 0.2 * dpr; bctx.setLineDash([]); }
         else { bctx.strokeStyle = 'rgba(122,106,168,.55)'; bctx.lineWidth = 3 * dpr; bctx.setLineDash([3 * dpr, 9 * dpr]); }
         bctx.stroke(); bctx.setLineDash([]);
       }
@@ -121,7 +123,13 @@ export function createPad(host, cells, { rows = 3 } = {}) {
       tpl.strokes.forEach((s, si) => {
         const n = s.length;
         if (n > 3) {
-          for (const i of [Math.floor(n * 0.3), Math.floor(n * 0.62), Math.floor(n * 0.88)]) {
+          // uma setinha a cada pedaço do caminho (letra cursiva tem caminhos compridos)
+          const cum = [0];
+          for (let k = 1; k < n; k++) cum.push(cum[k - 1] + Math.hypot(s[k][0] - s[k - 1][0], s[k][1] - s[k - 1][1]));
+          const L = cum[n - 1], count = Math.max(3, Math.round(L / 0.9));
+          const at = [];
+          for (let q = 0; q < count; q++) { const target = (L * (q + 0.6)) / (count + 0.2); at.push(Math.min(n - 2, cum.findIndex((c) => c >= target))); }
+          for (const i of at) {
             const a = s[i], b = s[Math.min(i + 1, n - 1)];
             arrow(P(a), Math.atan2(b[1] - a[1], b[0] - a[0]));
           }
@@ -211,7 +219,9 @@ export function createPad(host, cells, { rows = 3 } = {}) {
 
   const ro = new ResizeObserver(() => doLayout());
   ro.observe(host);
-  if (document.fonts?.ready) document.fonts.ready.then(() => doLayout());
+  // A fonte cursiva só é baixada quando alguém pede; sem isso o canvas usaria outra letra.
+  if (document.fonts?.load) document.fonts.load(`40px ${LETTER_FONT}`).then(() => { if (!dead) doLayout(); }, () => {});
+  if (document.fonts?.ready) document.fonts.ready.then(() => { if (!dead) doLayout(); });
   doLayout();
 
   return {
@@ -229,6 +239,8 @@ export function createPad(host, cells, { rows = 3 } = {}) {
     },
     // Anima o traçado modelo da letra no quadradinho indicado (padrão: o ativo).
     demo(key, color = '#ff8a3d', cellIndex) {
+      // Depois que a tela fechou, a demonstração não roda nem termina.
+      if (dead) return new Promise(() => {});
       const ci = cellIndex ?? activeIndex();
       const cell = layout[ci];
       const tpl = getGlyph(key || cell.key);
@@ -238,6 +250,7 @@ export function createPad(host, cells, { rows = 3 } = {}) {
         const total = pts.reduce((a, s) => a + s.length, 0);
         let k = reduce ? total : 0;
         const step = () => {
+          if (dead) return;
           redrawInk();
           let left = k;
           for (const s of pts) {
@@ -245,13 +258,13 @@ export function createPad(host, cells, { rows = 3 } = {}) {
             drawStroke(s.slice(0, Math.min(left, s.length)), color);
             left -= s.length;
           }
-          if (k < total) { k += 2; anim = requestAnimationFrame(step); }
+          if (k < total) { k += Math.max(2, Math.round(total / 140)); anim = requestAnimationFrame(step); }
           else { anim = setTimeout(() => { anim = null; redrawInk(); res(); }, 900); }
         };
         step();
       });
     },
-    destroy() { ro.disconnect(); },
+    destroy() { dead = true; ro.disconnect(); if (anim) { cancelAnimationFrame(anim); clearTimeout(anim); } },
   };
 }
 
