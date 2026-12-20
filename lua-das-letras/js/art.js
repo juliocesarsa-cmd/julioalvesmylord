@@ -470,7 +470,25 @@ export const STOPS = [
   [150, 600], [330, 500], [210, 360], [430, 270], [640, 360], [820, 220],
 ];
 
-export function mapSVG(lit = [], scene = 'lanternas') {
+// O chefão fica depois da última lanterna. state: 'locked' | 'open' | 'won'.
+export const BOSS_AT = [940, 330];
+function bossNode(state) {
+  const [x, y] = BOSS_AT;
+  const fill = state === 'locked' ? '#6f6390' : state === 'won' ? '#d1c4e9' : '#9575cd';
+  const face = state === 'won'
+    ? '<path d="M-14 4 Q-10 -2 -6 4 M6 4 Q10 -2 14 4" stroke="#2b2140" stroke-width="3" fill="none"/><path d="M-8 14 Q0 22 8 14" stroke="#2b2140" stroke-width="3" fill="none"/>'
+    : '<path d="M-18 -6 L-6 -2 M18 -6 L6 -2" stroke="#2b2140" stroke-width="3"/><circle cx="-10" cy="4" r="4" fill="#2b2140"/><circle cx="10" cy="4" r="4" fill="#2b2140"/><path d="M-8 18 Q0 12 8 18" stroke="#2b2140" stroke-width="3" fill="none"/>';
+  return `<path d="M820 220 Q900 250 ${x} ${y}" stroke="#fff3c4" stroke-opacity=".3" stroke-width="10" stroke-dasharray="4 14" fill="none" stroke-linecap="round"/>
+  <g class="stop boss ${state}" data-boss="1" transform="translate(${x} ${y})" tabindex="0" role="button" aria-label="Chefão do capítulo">
+    ${state === 'open' ? '<circle r="62" fill="#b39ddb" opacity=".25"/>' : ''}
+    <path d="M-44 10 Q-52 -24 -20 -26 Q-12 -46 12 -38 Q40 -44 40 -14 Q56 4 36 22 Q28 40 4 34 Q-22 44 -34 28 Q-54 26 -44 10Z" fill="${fill}" stroke="#fff" stroke-opacity=".6" stroke-width="3"/>
+    ${face}
+    ${state === 'won' ? '<path d="M30 -40 l5 10 l11 1 l-8 7 l3 11 l-11 -6 l-10 6 l3 -11 l-8 -7 l11 -1Z" fill="#ffd54f"/>' : ''}
+    <text y="64" text-anchor="middle" class="stopnum">${state === 'won' ? 'vencido!' : 'chefão'}</text>
+  </g>`;
+}
+
+export function mapSVG(lit = [], scene = 'lanternas', boss = null) {
   const path = 'M150 600 C240 600 300 560 330 500 S220 420 210 360 S360 270 430 270 S600 330 640 360 S780 260 820 220';
   const lanterns = STOPS.map(([x, y], i) => {
     const on = lit.includes(i);
@@ -539,6 +557,7 @@ ${scene === 'porto' ? `  <path d="M0 330 Q500 300 1000 330 L1000 700 L0 700Z" fi
   <path d="${path}" stroke="#fff3c4" stroke-opacity=".35" stroke-width="22" fill="none" stroke-linecap="round"/>
   <path d="${path}" stroke="#fff3c4" stroke-width="4" stroke-dasharray="2 18" fill="none" stroke-linecap="round"/>
   ${petals}
+  ${boss ? bossNode(boss) : ''}
   ${lanterns}
 </svg>`;
 }

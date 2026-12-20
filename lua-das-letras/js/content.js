@@ -266,6 +266,35 @@ export const ILHA = [
 ];
 export const ILHA_ENDING = 'O Sopro do Avesso apareceu, envergonhado: — Eu só queria brincar com as letras... Agora o céu brilha de novo, e ele virou seu amigo. Fim da grande aventura! Mas as cartas raras continuam escondidas pelos mapas...';
 
+// ---------- Chefões: um no fim de cada capítulo de escrita ----------
+// Ela pode tentar quantas vezes quiser; cada palavra vencida fica guardada.
+export const BOSSES = {
+  lanternas: {
+    name: 'Chefão: Sopro do Avesso',
+    story: 'O Sopro do Avesso apareceu no fim do bairro! Ele só vai embora se você escrever as palavras dele, uma letra em cada quadradinho. Pode tentar quantas vezes quiser.',
+    words: ['bola', 'dado', 'pipa'],
+    done: 'O Sopro do Avesso perdeu a força e fugiu pra Floresta dos Bambus! O caminho pro próximo capítulo está aberto.',
+  },
+  bambus: {
+    name: 'Chefão: Sopro do Avesso',
+    story: 'O Sopro do Avesso se escondeu atrás dos bambus. Escreva as palavras pra ele perder a força. Lembre: nome começa com letra grande!',
+    words: ['bode', 'mala', 'Davi'],
+    done: 'O Sopro do Avesso saiu voando pro mar! O Porto dos Barcos está esperando por você.',
+  },
+  porto: {
+    name: 'Chefão: Sopro do Avesso',
+    story: 'O Sopro do Avesso subiu no farol e está soprando as palavras pra longe. Escreva cada uma bem direitinho!',
+    words: ['barco', 'pedra', 'janela'],
+    done: 'O Sopro do Avesso fugiu pra Ilha das Estrelas! Agora você pode ir atrás dele.',
+  },
+  ilha: {
+    name: 'Chefão final: Sopro do Avesso',
+    story: 'É a batalha final! O Sopro do Avesso está no topo do céu. Escreva as palavras mágicas pra devolver todo o brilho às estrelas.',
+    words: ['cometa', 'planeta', 'Gigi'],
+    done: 'Você venceu o chefão final! O Sopro do Avesso pediu desculpas, e agora vocês são amigos.',
+  },
+};
+
 export const WORLDS = [
   { id: 'lanternas', name: 'Bairro das Lanternas', subject: 'Escrita · letras', scene: 'lanternas', stations: STATIONS, intro: INTRO, ending: ENDING },
   { id: 'bambus', name: 'Floresta dos Bambus', subject: 'Escrita · letras e palavras', scene: 'bambus', stations: BAMBUS, intro: BAMBUS_INTRO, ending: BAMBUS_ENDING, needs: 'lanternas' },

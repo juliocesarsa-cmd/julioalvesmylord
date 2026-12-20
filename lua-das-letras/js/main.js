@@ -3,7 +3,7 @@ import { fractionStation } from './fractions.js';
 import { check } from './recognizer.js';
 import { createPad } from './pad.js';
 import { heroine, faisca, creature, mapSVG, OUTFITS, CARDS } from './art.js';
-import { INTRO, PRAISE, TIPS, WORLDS } from './content.js';
+import { INTRO, PRAISE, TIPS, WORLDS, BOSSES } from './content.js';
 import { state, loadState, connectCloud, save, reset, speak, stopSpeaking, startClock, today } from './services.js';
 
 const app = document.getElementById('app');
@@ -19,6 +19,7 @@ const STATIONS_OF = () => W.stations;
 let snooze = () => {};
 
 const ICON = {
+  lock: '<svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.4" fill="none"/></svg>',
   back: '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   ear: '<svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
   album: '<svg viewBox="0 0 24 24" width="26" height="26"><rect x="4" y="3" width="12" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="8" y="6" width="12" height="16" rx="2" fill="currentColor"/></svg>',
@@ -83,6 +84,18 @@ function story(lines, next, lastLabel = 'Continuar') {
 const doneIn = (w) => w.stations.filter((st) => S().stations[st.id]?.done).length;
 const doneIdx = () => STATIONS_OF().map((st, i) => (S().stations[st.id]?.done ? i : -1)).filter((i) => i >= 0);
 const unlocked = (i) => i === 0 || S().stations[STATIONS_OF()[i - 1].id]?.done;
+// Chefão: aparece quando as 6 lanternas estão acesas.
+const bossRec = (w) => ((S().bosses ||= {})[w.id] ||= { won: false, beaten: [] });
+const bossState = (w) => (!BOSSES[w.id] ? null : bossRec(w).won ? 'won' : doneIn(w) === w.stations.length ? 'open' : 'locked');
+// Um capítulo de escrita abre quando o chefão do anterior foi vencido.
+// Se ela já tinha começado o capítulo, ele continua aberto: nada de perder progresso.
+const prevOf = (w) => WORLDS.find((x) => x.id === w.needs);
+const worldLocked = (w) => {
+  const prev = prevOf(w);
+  if (!prev || !BOSSES[prev.id]) return false;
+  if (doneIn(w) > 0 || S().seen?.[w.id]) return false;
+  return !bossRec(prev).won;
+};
 
 function map() {
   const s = S();
@@ -98,12 +111,21 @@ function map() {
         <button class="icon ghost" id="parents" aria-label="Área dos pais (segure)">${ICON.moon}</button>
       </div>
     </header>
-    <div class="map-wrap">${mapSVG(lit, W.scene)}</div>
+    <div class="map-wrap">${mapSVG(lit, W.scene, bossState(W))}</div>
     <div class="map-foot">
       <div class="mini">${faisca(64)}</div>
-      <p id="say">${nextI >= 0 ? `${esc(s.nick)}, toque na lanterna ${nextI + 1}: ${esc(STATIONS[nextI].name)}.` : `Tudo aceso por aqui! Treine de novo para achar as cartas raras.`}</p>
+      <p id="say">${nextI >= 0 ? `${esc(s.nick)}, toque na lanterna ${nextI + 1}: ${esc(STATIONS[nextI].name)}.` : bossState(W) === 'open' ? `${esc(s.nick)}, o chefão apareceu! Toque nele quando estiver pronta.` : `Tudo aceso por aqui! Treine de novo para achar as cartas raras.`}</p>
     </div>`, 'night');
-  app.querySelectorAll('.stop').forEach((g) => {
+  const bossEl = app.querySelector('.stop.boss');
+  if (bossEl) {
+    const openBoss = () => {
+      if (bossState(W) === 'locked') { const t = 'O chefão só aparece quando todas as lanternas estiverem acesas.'; $('#say').textContent = t; speak(t); return; }
+      bossStation();
+    };
+    bossEl.addEventListener('click', openBoss);
+    bossEl.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') openBoss(); });
+  }
+  app.querySelectorAll('.stop:not(.boss)').forEach((g) => {
     if (+g.dataset.i === nextI) g.classList.add('next');
     if (!unlocked(+g.dataset.i)) g.classList.add('locked');
     const open = () => {
@@ -136,14 +158,21 @@ function home() {
     <div class="worlds">${WORLDS.map((w, i) => {
       const n = doneIn(w), cards = CARDS.filter((c) => c.world === w.id);
       const got = cards.filter((c) => s.cards.includes(c.id)).length;
-      return `<button class="world" data-i="${i}">
-        <div class="world-art">${mapSVG(w.stations.map((_, k) => k).filter((k) => s.stations[w.stations[k].id]?.done), w.scene)}</div>
+      const locked = worldLocked(w);
+      const b = bossState(w);
+      return `<button class="world${locked ? ' locked' : ''}" data-i="${i}">
+        <div class="world-art">${mapSVG(w.stations.map((_, k) => k).filter((k) => s.stations[w.stations[k].id]?.done), w.scene, b)}${locked ? `<div class="lock">${ICON.lock}</div>` : ''}</div>
         <div class="world-info"><span class="subj">${esc(w.subject)}</span><h3>${esc(w.name)}</h3>
-        <p>${n} de ${w.stations.length} lanternas · ${got} de ${cards.length} cartas</p></div></button>`;
+        <p>${locked ? `Vença o chefão de ${esc(prevOf(w).name)} pra abrir` : `${n} de ${w.stations.length} lanternas · ${got} de ${cards.length} cartas${b === 'won' ? ' · chefão vencido' : ''}`}</p></div></button>`;
     }).join('')}</div>
     <div class="map-foot"><div class="mini">${faisca(64)}</div><p id="say">${esc(s.nick)}, pra onde vamos hoje?</p></div>`, 'night');
   app.querySelectorAll('.world').forEach((b) => (b.onclick = () => {
-    W = WORLDS[+b.dataset.i];
+    const w = WORLDS[+b.dataset.i];
+    if (worldLocked(w)) {
+      const t = `Esse capítulo abre quando você vencer o chefão de ${prevOf(w).name}.`;
+      $('#say').textContent = t; speak(t); return;
+    }
+    W = w;
     const seen = (s.seen ||= {});
     if (!seen[W.id] && W.intro) { seen[W.id] = true; save(); story(W.intro, map, 'Vamos lá!'); }
     else map();
@@ -537,6 +566,84 @@ function sentenceStation(i) {
     feedback(`<b>Quase!</b> <span>${esc(t)}</span>`, 'soft');
     speak(t);
   };
+}
+
+// Chefão do capítulo: escrever as palavras dele. Tentativas sem limite,
+// dica a cada erro, e cada palavra vencida fica guardada.
+function bossStation() {
+  const B = BOSSES[W.id];
+  const rec = bossRec(W);
+  const words = B.words.map(withNick);
+  const left = () => words.map((_, j) => j).filter((j) => !rec.beaten.includes(j));
+  let k = left()[0] ?? 0, tries = 0;
+  const hearts = () => words.map((_, j) => `<span class="heart${rec.beaten.includes(j) ? ' gone' : ''}"></span>`).join('');
+  const go = () => {
+    view(`<header class="top light">
+        <button class="icon" id="back" aria-label="Voltar ao mapa">${ICON.back}</button>
+        <h2>${esc(B.name)}</h2>
+        <div class="hearts" id="hearts" aria-label="Força do chefão">${hearts()}</div>
+      </header>
+      <div class="listen-row"><div class="boss-face">${creature('sopro', 76)}</div><button class="big listen" id="hear">${ICON.ear}<span>Ouvir a palavra</span></button><p class="instr">Escreva a palavra, uma letra em cada quadradinho.</p></div>
+      <div class="pad" id="pad"></div>
+      <div class="feedback" id="fb" aria-live="polite"></div>
+      <footer class="tools">
+        <button class="big soft" id="clear">Apagar</button>
+        <button class="big soft" id="help">Dica</button>
+        <button class="big primary" id="done">Pronto!</button>
+      </footer>`, 'paper');
+    $('#back').onclick = map;
+    const cellsFor = (w) => [...w].map((ch, j) => ({ type: 'letter', key: ch, box: true, active: j === 0, mode: 'none', width: Math.max(0.9, getGlyph(ch).width) }));
+    setPad(createPad($('#pad'), cellsFor(words[k]), { rows: rowsFor(words) }));
+    const isName = (w) => w[0] !== w[0].toLowerCase();
+    const say = () => speak(words[k].toLowerCase() + (isName(words[k]) ? '. É um nome: começa com letra grande.' : ''), { rate: 0.85, force: true });
+    const load = () => { tries = 0; pad.setCells(cellsFor(words[k])); $('#fb').className = 'feedback'; say(); };
+    const showDemo = async (js) => { pad.clear(); pad.markCells([]); for (const j of js) await pad.demo(words[k][j], '#ff8a3d', j); };
+    load();
+    $('#hear').onclick = say;
+    $('#clear').onclick = () => { pad.clear(); pad.markCells([]); };
+    $('#help').onclick = async () => {
+      const w = words[k];
+      speak(`${w.toLowerCase()}: ${[...w].join(', ')}.`, { force: true });
+      stat('chefao').help++; save();
+      await showDemo([...w].map((_, j) => j));
+    };
+    $('#done').onclick = async () => {
+      const w = words[k];
+      const per = pad.cellStrokes();
+      if (per.some((p) => !cleanStrokes(p).length)) { feedback('Escreva uma letra em cada quadradinho.'); return; }
+      const { res, bad, tip } = judgeWord(w, per);
+      const bs = stat('chefao'); bs.tries++; tries++;
+      pad.markCells(res.map((r) => (r.ok ? 'ok' : 'bad')));
+      if (!bad.length) {
+        bs.ok++;
+        rec.beaten.push(k); save();
+        $('#hearts').innerHTML = hearts();
+        const rest = left();
+        if (!rest.length) {
+          rec.won = true; save();
+          feedback(`<b>Você venceu!</b> <span class="word">${esc(w)}</span>`, 'good');
+          await speak(`Você venceu o chefão!`);
+          await wait(600);
+          return story([B.done], map, 'Voltar ao mapa');
+        }
+        const p = pick(PRAISE);
+        feedback(`<b>${p}</b> <span>O chefão perdeu força! Faltam ${rest.length}.</span>`, 'good');
+        speak(`${p} O chefão perdeu força!`);
+        await wait(1700);
+        k = rest[0];
+        return load();
+      }
+      save();
+      feedback(`<b>Quase!</b> <span>${esc(tip)}</span>`, 'soft');
+      await speak(tip);
+      // A cada duas tentativas, mostra como se escrevem as letras que faltam e ela tenta de novo.
+      if (tries % 2 === 0) {
+        feedback(`<b>Olha como faz</b> <span>e depois tente de novo. Você consegue!</span>`, 'soft');
+        await showDemo(bad);
+      }
+    };
+  };
+  story([B.story], go, 'Enfrentar o chefão!');
 }
 
 function finishStation(i, avg) {
